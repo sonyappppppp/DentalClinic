@@ -82,79 +82,36 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 // ============================================
-// 5. СОЗДАНИЕ РОЛЕЙ, ПОЛЬЗОВАТЕЛЕЙ И ВРАЧЕЙ (ОДИН блок!)
+// 5. СОЗДАНИЕ РОЛЕЙ И ПОЛЬЗОВАТЕЛЕЙ
 // ============================================
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
     var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
     var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
-    var context = services.GetRequiredService<ApplicationDbContext>(); // ← ДОБАВЛЕНО
 
-    // 5.1. Создаём роли
     var roles = new[] { "Admin", "Dentist", "Patient" };
     foreach (var role in roles)
     {
         if (!await roleManager.RoleExistsAsync(role))
-        {
             await roleManager.CreateAsync(new IdentityRole(role));
-        }
     }
 
-    // 5.2. Создаём тестового ВРАЧА (пользователя)
-    var dentistEmail = "dentist@clinic.ru";
-    if (await userManager.FindByEmailAsync(dentistEmail) == null)
-    {
-        var dentist = new ApplicationUser
-        {
-            UserName = dentistEmail,
-            Email = dentistEmail,
-            EmailConfirmed = true,
-            FullName = "Иванов Иван Иванович"
-        };
-        var result = await userManager.CreateAsync(dentist, "Dentist123!");
-        if (result.Succeeded)
-        {
-            await userManager.AddToRoleAsync(dentist, "Dentist");
-            Console.WriteLine("✅ Врач создан: dentist@clinic.ru / Dentist123!");
-        }
-    }
+    // ... (код создания dentist@clinic.ru и patient@clinic.ru как у вас) ...
+}   // ← using закрывается ЗДЕСЬ, до маршрутов
 
-    // 5.3. Создаём тестового ПАЦИЕНТА
-    var patientEmail = "patient@clinic.ru";
-    if (await userManager.FindByEmailAsync(patientEmail) == null)
-    {
-        var patient = new ApplicationUser
-        {
-            UserName = patientEmail,
-            Email = patientEmail,
-            EmailConfirmed = true,
-            FullName = "Петрова Мария Сергеевна"
-        };
-        var result = await userManager.CreateAsync(patient, "Patient123!");
+// ============================================
+// 6. МАРШРУТЫ (СНАРУЖИ using!)
+// ============================================
+app.MapControllerRoute(
+    name: "default",
+    pattern: "{controller=Home}/{action=Index}/{id?}");
 
-        if (result.Succeeded)
-        {
-            await userManager.AddToRoleAsync(patient, "Patient");
-            Console.WriteLine("✅ Пациент создан: patient@clinic.ru / Patient123!");
-        }
-    }
+app.MapRazorPages();
+app.MapHub<ChatHub>("/chatHub");
+app.MapHub<NotificationHub>("/notificationHub");
 
-    
-    // ============================================
-    // 6. МАРШРУТЫ И ENDPOINTS
-    // ============================================
-    app.MapControllerRoute(
-        name: "default",
-        pattern: "{controller=Home}/{action=Index}/{id?}");
-
-    app.MapRazorPages();
-
-    app.MapHub<ChatHub>("/chatHub");
-    app.MapHub<NotificationHub>("/notificationHub");
-
-    // ============================================
-    // 7. ЗАПУСК
-    // ============================================
-    app.Run();
-}
+// ============================================
+// 7. ЗАПУСК (СНАРУЖИ using!)
+// ============================================
+app.Run();

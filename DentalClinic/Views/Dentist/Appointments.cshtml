@@ -1,0 +1,48 @@
+﻿@model List<DentalClinic.Models.Appointment>
+@{
+    ViewData["Title"] = "Записи на приём";
+}
+
+<div class="container mt-4">
+    <h2><i class="bi bi-calendar-check"></i> Записи пациентов</h2>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+    }
+
+    @if (Model.Count == 0)
+    {
+        <div class="alert alert-info">Записей пока нет.</div>
+    }
+    else
+    {
+        <table class="table table-striped">
+            <thead>
+                <tr><th>Дата</th><th>Время</th><th>Врач</th><th>Услуга</th><th>Статус</th><th></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var a in Model)
+                {
+                    <tr>
+                        <td>@a.AppointmentDate.ToString("dd.MM.yyyy")</td>
+                        <td>@a.AppointmentTime.ToString(@"hh\:mm")</td>
+                        <td>@a.Doctor?.FullName</td>
+                        <td>@a.Service</td>
+                        <td><span class="badge bg-@(a.Status == AppointmentStatus.Pending ? "warning" : a.Status == AppointmentStatus.Confirmed ? "success" : "secondary")">@a.Status</span></td>
+                        <td>
+                            @if (a.Status == AppointmentStatus.Pending)
+                            {
+                                <form asp-action="Confirm" method="post" class="d-inline">
+                                    <input type="hidden" name="id" value="@a.Id" />
+                                    @Html.AntiForgeryToken()
+                                    <button class="btn btn-sm btn-success">Подтвердить</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>

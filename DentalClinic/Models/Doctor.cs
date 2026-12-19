@@ -30,6 +30,8 @@ namespace DentalClinic.Models
         public string WorkSchedule { get; set; } = string.Empty; // "Пн-Пт: 9:00-18:00"
 
         public bool IsActive { get; set; } = true;
+        // в конец класса Doctor:
+        public string? AspNetUserId { get; set; }   // ← ссылка на AspNetUsers.Id
     }
 
 

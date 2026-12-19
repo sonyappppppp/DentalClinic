@@ -1,335 +1,116 @@
 ﻿@model DentalClinic.Models.Appointment
-
 @{
     ViewData["Title"] = "Запись на приём";
+    var doctorsBySpecialty = ViewBag.DoctorsBySpecialty as Dictionary<string, List<DentalClinic.Models.Doctor>> ?? new();
 }
 
 <style>
-    .appointment-page {
-        background: linear-gradient(135deg, #e0f7f5 0%, #b2ebf2 100%);
-        min-height: 100vh;
-        padding: 40px 20px;
-        margin-top: 60px;
-    }
-
-    .appointment-container {
-        max-width: 900px;
-        margin: 0 auto;
-    }
-
-    .appointment-header {
-        text-align: center;
-        margin-bottom: 40px;
-    }
-
-    .appointment-header h2 {
-        color: #2c3e50;
-        font-weight: 700;
-        font-size: 2.2rem;
-        margin-bottom: 10px;
-    }
-
-    .appointment-header p {
-        color: #7f8c8d;
-        font-size: 1.1rem;
-    }
-
-    .specialty-section {
-        margin-bottom: 30px;
-    }
-
-    .specialty-title {
-        color: #1abc9c;
-        font-weight: 700;
-        font-size: 1.3rem;
-        margin-bottom: 15px;
-        padding-bottom: 10px;
-        border-bottom: 2px solid #1abc9c;
-    }
-
-    .doctor-card {
-        background: white;
-        border-radius: 15px;
-        padding: 20px;
-        margin-bottom: 15px;
-        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
-        transition: all 0.3s;
-        cursor: pointer;
-        border: 3px solid transparent;
-    }
-
-    .doctor-card:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 6px 20px rgba(26, 188, 156, 0.2);
-    }
-
-    .doctor-card.selected {
-        border-color: #1abc9c;
-        background: #f0fdfc;
-    }
-
-    .doctor-card input[type="radio"] {
-        display: none;
-    }
-
-    .doctor-info {
-        display: flex;
-        align-items: center;
-        gap: 20px;
-    }
-
-    .doctor-avatar {
-        width: 70px;
-        height: 70px;
-        border-radius: 50%;
-        background: linear-gradient(135deg, #1abc9c, #16a085);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: white;
-        font-size: 1.8rem;
-        font-weight: 700;
-        flex-shrink: 0;
-    }
-
-    .doctor-details {
-        flex: 1;
-    }
-
-    .doctor-name {
-        font-weight: 700;
-        font-size: 1.2rem;
-        color: #2c3e50;
-        margin-bottom: 5px;
-    }
-
-    .doctor-services {
-        color: #7f8c8d;
-        font-size: 0.9rem;
-        margin-bottom: 5px;
-    }
-
-    .doctor-schedule {
-        color: #1abc9c;
-        font-size: 0.85rem;
-        font-weight: 600;
-    }
-
-    .booking-form {
-        background: white;
-        border-radius: 20px;
-        padding: 30px;
-        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
-        margin-top: 30px;
-    }
-
-    .form-section-title {
-        font-weight: 700;
-        color: #2c3e50;
-        margin-bottom: 20px;
-        font-size: 1.3rem;
-    }
-
-    .form-label {
-        font-weight: 600;
-        color: #2c3e50;
-        margin-bottom: 8px;
-    }
-
-    .form-control, .form-select {
-        border: 2px solid #e0e0e0;
-        border-radius: 10px;
-        padding: 12px 15px;
-        transition: all 0.3s;
-    }
-
-    .form-control:focus, .form-select:focus {
-        border-color: #1abc9c;
-        box-shadow: 0 0 0 3px rgba(26, 188, 156, 0.15);
-    }
-
-    .btn-book {
-        background: linear-gradient(135deg, #1abc9c, #16a085);
-        border: none;
-        color: white;
-        padding: 14px 40px;
-        border-radius: 10px;
-        font-weight: 600;
-        font-size: 1.1rem;
-        transition: all 0.3s;
-    }
-
-    .btn-book:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 6px 20px rgba(26, 188, 156, 0.4);
-        color: white;
-    }
-
-    .btn-book:disabled {
-        opacity: 0.5;
-        cursor: not-allowed;
-    }
-
-    .validation-summary-errors {
-        background: #fee;
-        border-left: 4px solid #e74c3c;
-        padding: 12px 15px;
-        border-radius: 8px;
-        margin-bottom: 20px;
-        color: #c0392b;
-    }
-
-    .time-slots {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
-        gap: 10px;
-        margin-top: 10px;
-    }
-
-    .time-slot {
-        padding: 10px;
-        border: 2px solid #e0e0e0;
-        border-radius: 8px;
-        text-align: center;
-        cursor: pointer;
-        transition: all 0.2s;
-        font-weight: 600;
-    }
-
-    .time-slot:hover {
-        border-color: #1abc9c;
-        background: #f0fdfc;
-    }
-
-    .time-slot.selected {
-        background: #1abc9c;
-        color: white;
-        border-color: #1abc9c;
-    }
+    .appointment-page { background: linear-gradient(135deg,#e0f7f5,#b2ebf2); min-height:100vh; padding:40px 20px; margin-top:60px; }
+    .appointment-container { max-width:900px; margin:0 auto; }
+    .appointment-header { text-align:center; margin-bottom:30px; }
+    .appointment-header h2 { color:#2c3e50; font-weight:700; font-size:2.2rem; }
+    .specialty-title { color:#1abc9c; font-weight:700; font-size:1.2rem; margin:20px 0 10px; border-bottom:2px solid #1abc9c; padding-bottom:8px; }
+    .doctor-card { background:#fff; border-radius:12px; padding:16px; margin-bottom:12px; box-shadow:0 3px 12px rgba(0,0,0,.08); cursor:pointer; border:3px solid transparent; display:flex; gap:16px; align-items:center; }
+    .doctor-card.selected { border-color:#1abc9c; background:#f0fdfc; }
+    .doctor-card input[type=radio]{ display:none; }
+    .doctor-avatar { width:56px; height:56px; border-radius:50%; background:linear-gradient(135deg,#1abc9c,#16a085); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:1.3rem; flex-shrink:0; }
+    .doctor-name { font-weight:700; color:#2c3e50; }
+    .doctor-meta { color:#7f8c8d; font-size:.9rem; }
+    .booking-form { background:#fff; border-radius:18px; padding:26px; box-shadow:0 8px 30px rgba(0,0,0,.1); margin-top:24px; }
+    .form-label { font-weight:600; color:#2c3e50; }
+    .form-control, .form-select { border:2px solid #e0e0e0; border-radius:10px; padding:12px 14px; }
+    .form-control:focus, .form-select:focus { border-color:#1abc9c; box-shadow:0 0 0 3px rgba(26,188,156,.15); }
+    .btn-book { background:linear-gradient(135deg,#1abc9c,#16a085); border:none; color:#fff; padding:14px; border-radius:10px; font-weight:600; font-size:1.1rem; width:100%; }
+    .btn-book:hover { color:#fff; transform:translateY(-2px); box-shadow:0 6px 20px rgba(26,188,156,.4); }
+    .validation-summary-errors { background:#fee; border-left:4px solid #e74c3c; padding:12px 15px; border-radius:8px; margin-bottom:18px; color:#c0392b; }
+    .text-danger { font-size:.85rem; }
 </style>
 
 <div class="appointment-page">
-    <div class="appointment-container">
-        <div class="appointment-header">
-            <h2><i class="bi bi-calendar-check"></i> Запись на приём</h2>
-            <p>Выберите врача и удобное время</p>
-        </div>
-
-        <form asp-action="Create" method="post">
-            @Html.AntiForgeryToken()
-
-            <!-- Выбор врача -->
-            <div class="specialty-section">
-                <h3 class="specialty-title"><i class="bi bi-person-badge"></i> Выберите врача</h3>
-
-                @foreach (var specialty in ViewBag.DoctorsBySpecialty as Dictionary<string, List<Doctor>>)
-                {
-                    <div class="mb-4">
-                        <h4 class="text-muted mb-3">
-                            <i class="bi bi-award"></i> @specialty.Key
-                        </h4>
-
-                        @foreach (var doctor in specialty.Value)
-                        {
-                            <label class="doctor-card" onclick="selectDoctor(@doctor.Id, this)">
-                                <input type="radio" name="DoctorId" value="@doctor.Id" 
-                                       @(ViewBag.SelectedDoctorId == doctor.Id ? "checked" : "") required />
-                                <div class="doctor-info">
-                                    <div class="doctor-avatar">
-                                        @doctor.FullName.Split(' ').Select(n => n[0]).Take(2).Aggregate("", (a, b) => a + b)
-                                    </div>
-                                    <div class="doctor-details">
-                                        <div class="doctor-name">@doctor.FullName</div>
-                                        <div class="doctor-services">
-                                            <i class="bi bi-stethoscope"></i> @doctor.Services
-                                        </div>
-                                        <div class="doctor-schedule">
-                                            <i class="bi bi-clock"></i> @doctor.WorkSchedule
-                                        </div>
-                                    </div>
-                                </div>
-                            </label>
-                        }
-                    </div>
-                }
-            </div>
-
-            <!-- Форма записи -->
-            <div class="booking-form">
-                <h3 class="form-section-title"><i class="bi bi-calendar-event"></i> Детали записи</h3>
-
-                <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
-
-                <div class="row">
-                    <div class="col-md-6 mb-3">
-                        <label asp-for="AppointmentDate" class="form-label">
-                            <i class="bi bi-calendar"></i> Дата приёма
-                        </label>
-                        <input asp-for="AppointmentDate" class="form-control" type="date" 
-                               min="@DateTime.Now.ToString("yyyy-MM-dd")" required />
-                        <span asp-validation-for="AppointmentDate" class="text-danger small"></span>
-                    </div>
-
-                    <div class="col-md-6 mb-3">
-                        <label asp-for="AppointmentTime" class="form-label">
-                            <i class="bi bi-clock"></i> Время приёма
-                        </label>
-                        <select asp-for="AppointmentTime" class="form-select" required>
-                            <option value="">-- Выберите время --</option>
-                            @for (int hour = 9; hour < 18; hour++)
-                            {
-                                <option value="@($"{hour}:00")">@($"{hour}:00")</option>
-                                <option value="@($"{hour}:30")">@($"{hour}:30")</option>
-                            }
-                        </select>
-                        <span asp-validation-for="AppointmentTime" class="text-danger small"></span>
-                    </div>
-                </div>
-
-                <div class="mb-3">
-                    <label asp-for="Service" class="form-label">
-                        <i class="bi bi-list-check"></i> Услуга
-                    </label>
-                    <input asp-for="Service" class="form-control" placeholder="Например: Консультация, Лечение кариеса" required />
-                    <span asp-validation-for="Service" class="text-danger small"></span>
-                </div>
-
-                <div class="mb-4">
-                    <label asp-for="Description" class="form-label">
-                        <i class="bi bi-chat-text"></i> Описание проблемы (необязательно)
-                    </label>
-                    <textarea asp-for="Description" class="form-control" rows="3" 
-                              placeholder="Опишите ваши жалобы или пожелания"></textarea>
-                </div>
-
-                <button type="submit" class="btn btn-book w-100">
-                    <i class="bi bi-check-circle"></i> Записаться на приём
-                </button>
-            </div>
-        </form>
+  <div class="appointment-container">
+    <div class="appointment-header">
+      <h2><i class="bi bi-calendar-check"></i> Запись на приём</h2>
+      <p>Выберите врача, дату и время</p>
     </div>
+
+    <form asp-action="Create" method="post">
+      @Html.AntiForgeryToken()
+
+      <!-- ВАЖНО: All, а не ModelOnly — иначе ошибки полей не видно -->
+      <div asp-validation-summary="All" class="validation-summary-errors"></div>
+
+      <h3 class="specialty-title"><i class="bi bi-person-badge"></i> Врач</h3>
+      @foreach (var grp in doctorsBySpecialty)
+      {
+        <div class="mb-3">
+          <div class="text-muted fw-bold">@grp.Key</div>
+          @foreach (var d in grp.Value)
+          {
+            <label class="doctor-card" onclick="selectDoctor(this)">
+              <input type="radio" name="DoctorId" value="@d.Id"
+                     @(Model?.DoctorId == d.Id ? "checked" : "") required />
+              <div class="doctor-avatar">
+                @string.Concat((d.FullName ?? "?").Split(' ').Take(2).Select(p => p[0]))
+              </div>
+              <div>
+                <div class="doctor-name">@d.FullName</div>
+                <div class="doctor-meta"><i class="bi bi-stethoscope"></i> @d.Services</div>
+                <div class="doctor-meta"><i class="bi bi-clock"></i> @d.WorkSchedule</div>
+              </div>
+            </label>
+          }
+        </div>
+      }
+      <span asp-validation-for="DoctorId" class="text-danger"></span>
+
+      <div class="booking-form">
+        <h3 class="form-section-title"><i class="bi bi-calendar-event"></i> Детали</h3>
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label asp-for="AppointmentDate" class="form-label">Дата</label>
+            <input asp-for="AppointmentDate" type="date" class="form-control"
+                   min="@DateTime.Now.ToString("yyyy-MM-dd")" required />
+            <span asp-validation-for="AppointmentDate" class="text-danger"></span>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label asp-for="AppointmentTime" class="form-label">Время</label>
+            <select asp-for="AppointmentTime" class="form-select" required>
+              <option value="">-- выберите --</option>
+              @for (int h = 9; h < 18; h++)
+              {
+                <option value="@($"{h:00}:00")">@($"{h:00}:00")</option>
+                <option value="@($"{h:00}:30")">@($"{h:00}:30")</option>
+              }
+            </select>
+            <span asp-validation-for="AppointmentTime" class="text-danger"></span>
+          </div>
+        </div>
+        <div class="mb-3">
+          <label asp-for="Service" class="form-label">Услуга</label>
+          <input asp-for="Service" class="form-control" placeholder="Консультация / Лечение кариеса..." required />
+          <span asp-validation-for="Service" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+          <label asp-for="Description" class="form-label">Описание (необязательно)</label>
+          <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+        </div>
+        <button type="submit" class="btn btn-book"><i class="bi bi-check-circle"></i> Записаться</button>
+      </div>
+    </form>
+  </div>
 </div>
 
 @section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
-    <script>
-        function selectDoctor(doctorId, element) {
-            // Убираем выделение со всех карточек
-            document.querySelectorAll('.doctor-card').forEach(card => {
-                card.classList.remove('selected');
-            });
-            // Выделяем выбранную
-            element.classList.add('selected');
-            // Отмечаем radio
-            element.querySelector('input[type="radio"]').checked = true;
-        }
-
-        // Автоматически выделяем врача, если он выбран из URL
-        document.addEventListener('DOMContentLoaded', function() {
-            const selectedRadio = document.querySelector('input[name="DoctorId"]:checked');
-            if (selectedRadio) {
-                selectedRadio.closest('.doctor-card').classList.add('selected');
-            }
-        });
-    </script>
+  @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+  <script>
+    function selectDoctor(el){
+      document.querySelectorAll('.doctor-card').forEach(c=>c.classList.remove('selected'));
+      el.classList.add('selected');
+      el.querySelector('input[type=radio]').checked = true;
+    }
+    document.addEventListener('DOMContentLoaded',()=>{
+      const c=document.querySelector('input[name=DoctorId]:checked');
+      if(c) c.closest('.doctor-card').classList.add('selected');
+    });
+  </script>
 }

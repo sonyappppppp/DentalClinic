@@ -9,7 +9,7 @@ namespace DentalClinic.Models
         [Required]
         public int DoctorId { get; set; }
 
-        [Required]
+        // ❌ УБРАТЬ [Required] — устанавливается в контроллере
         [StringLength(100)]
         public string PatientId { get; set; } = string.Empty;
 
@@ -19,9 +19,11 @@ namespace DentalClinic.Models
         [Required]
         public TimeSpan AppointmentTime { get; set; }
 
+        [Required]
         [StringLength(500)]
         public string Service { get; set; } = string.Empty;
 
+        // ❌ УБРАТЬ [Required] — необязательное поле
         [StringLength(1000)]
         public string Description { get; set; } = string.Empty;
 
@@ -29,7 +31,6 @@ namespace DentalClinic.Models
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
-        // Только Doctor, Patient УДАЛЁН полностью
         public Doctor? Doctor { get; set; }
     }
 
