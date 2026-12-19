@@ -1,0 +1,33 @@
+﻿{
+  "$schema": "https://json.schemastore.org/launchsettings.json",
+  "profiles": {
+    "http": {
+      "commandName": "Project",
+      "dotnetRunMessages": true,
+      "launchBrowser": true,
+      "applicationUrl": "http://localhost:5232",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      }
+    },
+    "https": {
+      "commandName": "Project",
+      "dotnetRunMessages": true,
+      "launchBrowser": true,
+      "applicationUrl": "https://localhost:7086;http://localhost:5232",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      }
+
+
+    },
+    
+      "YandexGpt": {
+        "FolderId": "b1gaafeovsb8mus2rc51",
+        "ApiKey": "AQVNz4eCDLKTjuSB7qQFa4UUANvoHVCtwhCUyRFw",
+        "ModelUri": "gpt://b1gaafeovsb8mus2rc51/yandexgpt-5.1/latest"
+      }
+
+    }
+  }
+

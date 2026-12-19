@@ -1,0 +1,40 @@
+﻿@{
+    ViewData["Title"] = "Панель администратора";
+}
+
+<div class="container mt-4">
+    <h2><i class="bi bi-shield-lock"></i> Панель администратора</h2>
+    <p class="lead">Добро пожаловать, @User.Identity.Name!</p>
+
+    <div class="row mt-4">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="bi bi-people"></i> Пользователи</h5>
+                    <p class="card-text">Управление пользователями системы</p>
+                    <a asp-action="Users" class="btn btn-danger">Управление</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="bi bi-graph-up"></i> Отчёты</h5>
+                    <p class="card-text">Статистика и аналитика</p>
+                    <a asp-action="Reports" class="btn btn-danger">Смотреть</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="bi bi-gear"></i> Настройки</h5>
+                    <p class="card-text">Настройки системы</p>
+                    <a href="#" class="btn btn-danger">Открыть</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

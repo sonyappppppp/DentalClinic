@@ -1,0 +1,226 @@
+﻿@{
+    ViewData["Title"] = "Главная";
+}
+
+<!-- HERO -->
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6 hero-content">
+                <span class="badge bg-white text-primary mb-3 px-3 py-2 shadow-sm">
+                    <i class="bi bi-star-fill text-warning"></i> Клиника №1 в городе
+                </span>
+                <h1 class="hero-title">
+                    Ваша идеальная <span>улыбка</span> начинается здесь
+                </h1>
+                <p class="hero-subtitle">
+                    Современная стоматология с использованием передовых технологий. 
+                    Безболезненное лечение, опытные врачи и индивидуальный подход к каждому пациенту.
+                </p>
+                <div class="d-flex gap-3 flex-wrap">
+                    <a asp-controller="Appointments" asp-action="Create" class="btn btn-primary-custom btn-lg">
+                        <i class="bi bi-calendar-check"></i> Записаться на приём
+                    </a>
+                    <a href="#services" class="btn btn-outline-dark btn-lg rounded-pill px-4">
+                        Наши услуги
+                    </a>
+                </div>
+                <div class="mt-4 d-flex gap-4">
+                    <div>
+                        <div class="fw-bold fs-4 text-primary">15+</div>
+                        <small class="text-muted">лет опыта</small>
+                    </div>
+                    <div>
+                        <div class="fw-bold fs-4 text-primary">10k+</div>
+                        <small class="text-muted">довольных пациентов</small>
+                    </div>
+                    <div>
+                        <div class="fw-bold fs-4 text-primary">25</div>
+                        <small class="text-muted">специалистов</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6 hero-image d-none d-lg-block text-center">
+                <div style="font-size: 18rem; color: var(--primary); opacity: 0.9;">
+                    <i class="bi bi-emoji-smile-fill"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- SERVICES -->
+<section class="section" id="services">
+    <div class="container">
+        <h2 class="section-title">Наши услуги</h2>
+        <p class="section-subtitle">Полный спектр стоматологической помощи</p>
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-4">
+                <div class="service-card">
+                    <div class="service-icon"><i class="bi bi-heart-pulse"></i></div>
+                    <h4>Терапия</h4>
+                    <p>Лечение кариеса, пульпита, периодонтита с использованием современных материалов.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="service-card">
+                    <div class="service-icon"><i class="bi bi-gem"></i></div>
+                    <h4>Эстетика</h4>
+                    <p>Отбеливание, виниры, художественная реставрация для идеальной улыбки.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="service-card">
+                    <div class="service-icon"><i class="bi bi-tools"></i></div>
+                    <h4>Хирургия</h4>
+                    <p>Удаление зубов любой сложности, имплантация, костная пластика.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="service-card">
+                    <div class="service-icon"><i class="bi bi-grid-3x3-gap"></i></div>
+                    <h4>Ортодонтия</h4>
+                    <p>Брекеты, элайнеры, исправление прикуса у детей и взрослых.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="service-card">
+                    <div class="service-icon"><i class="bi bi-shield-check"></i></div>
+                    <h4>Профилактика</h4>
+                    <p>Профессиональная чистка, фторирование, регулярные осмотры.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="service-card">
+                    <div class="service-icon"><i class="bi bi-robot"></i></div>
+                    <h4>AI-консультация</h4>
+                    <p>Получите предварительную консультацию от нашего AI-ассистента 24/7.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- STATS -->
+<section class="stats-section">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-3 col-6 mb-4">
+                <div class="stat-item">
+                    <div class="stat-number">15+</div>
+                    <div class="stat-label">Лет на рынке</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6 mb-4">
+                <div class="stat-item">
+                    <div class="stat-number">10 000+</div>
+                    <div class="stat-label">Довольных пациентов</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6 mb-4">
+                <div class="stat-item">
+                    <div class="stat-number">25</div>
+                    <div class="stat-label">Опытных врачей</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6 mb-4">
+                <div class="stat-item">
+                    <div class="stat-number">98%</div>
+                    <div class="stat-label">Рекомендуют нас</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- DOCTORS -->
+<section class="section bg-light" id="doctors">
+    <div class="container">
+        <h2 class="section-title">Наши специалисты</h2>
+        <p class="section-subtitle">Команда профессионалов с многолетним опытом</p>
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-3">
+                <div class="doctor-card">
+                    <div class="doctor-image"><i class="bi bi-person-badge"></i></div>
+                    <div class="doctor-info">
+                        <h5>Иванова А.С.</h5>
+                        <div class="specialty">Терапевт-стоматолог</div>
+                        <small class="text-muted">Стаж 12 лет</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="doctor-card">
+                    <div class="doctor-image"><i class="bi bi-person-badge"></i></div>
+                    <div class="doctor-info">
+                        <h5>Петров В.М.</h5>
+                        <div class="specialty">Хирург-имплантолог</div>
+                        <small class="text-muted">Стаж 15 лет</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="doctor-card">
+                    <div class="doctor-image"><i class="bi bi-person-badge"></i></div>
+                    <div class="doctor-info">
+                        <h5>Сидорова Е.К.</h5>
+                        <div class="specialty">Ортодонт</div>
+                        <small class="text-muted">Стаж 10 лет</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="doctor-card">
+                    <div class="doctor-image"><i class="bi bi-person-badge"></i></div>
+                    <div class="doctor-info">
+                        <h5>Козлов Д.А.</h5>
+                        <div class="specialty">Стоматолог-ортопед</div>
+                        <small class="text-muted">Стаж 8 лет</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA -->
+<section class="container">
+    <div class="cta-section">
+        <h2 class="fw-bold mb-3">Готовы к здоровой улыбке?</h2>
+        <p class="text-muted mb-4 fs-5">Запишитесь на бесплатную консультацию прямо сейчас</p>
+        <a asp-controller="Appointments" asp-action="Create" class="btn btn-primary-custom btn-lg">
+            <i class="bi bi-calendar-check"></i> Записаться онлайн
+        </a>
+    </div>
+</section>
+
+<!-- CONTACTS -->
+<section class="section" id="contacts">
+    <div class="container">
+        <h2 class="section-title">Контакты</h2>
+        <p class="section-subtitle">Мы всегда на связи</p>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="service-card">
+                    <div class="service-icon"><i class="bi bi-geo-alt"></i></div>
+                    <h4>Адрес</h4>
+                    <p>г. Москва, ул. Здоровья, д. 15<br>м. Медицинская</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="service-card">
+                    <div class="service-icon"><i class="bi bi-telephone"></i></div>
+                    <h4>Телефон</h4>
+                    <p>8 (800) 123-45-67<br>Бесплатно по РФ</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="service-card">
+                    <div class="service-icon"><i class="bi bi-envelope"></i></div>
+                    <h4>Email</h4>
+                    <p>info@dentalclinic.ru<br>support@dentalclinic.ru</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

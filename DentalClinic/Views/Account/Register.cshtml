@@ -1,0 +1,188 @@
+﻿@model DentalClinic.Models.RegisterViewModel
+
+@{
+    ViewData["Title"] = "Регистрация пациента";
+}
+
+<style>
+    .auth-page {
+        min-height: 100vh;
+        background: linear-gradient(135deg, #e0f7f5 0%, #b2ebf2 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 40px 20px;
+        margin-top: 60px;
+    }
+
+    .auth-card {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 10px 40px rgba(26, 188, 156, 0.15);
+        overflow: hidden;
+        max-width: 500px;
+        width: 100%;
+    }
+
+    .auth-header {
+        background: linear-gradient(135deg, #1abc9c, #16a085);
+        color: white;
+        padding: 30px;
+        text-align: center;
+    }
+
+    .auth-header h2 {
+        margin: 0;
+        font-weight: 700;
+        font-size: 1.8rem;
+    }
+
+    .auth-header p {
+        margin: 8px 0 0;
+        opacity: 0.9;
+        font-size: 0.95rem;
+    }
+
+    .auth-body {
+        padding: 30px;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 6px;
+    }
+
+    .form-control {
+        border: 2px solid #e0e0e0;
+        border-radius: 10px;
+        padding: 12px 15px;
+        transition: all 0.3s;
+    }
+
+    .form-control:focus {
+        border-color: #1abc9c;
+        box-shadow: 0 0 0 3px rgba(26, 188, 156, 0.15);
+    }
+
+    .btn-register {
+        background: linear-gradient(135deg, #1abc9c, #16a085);
+        border: none;
+        color: white;
+        padding: 14px;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 1rem;
+        width: 100%;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .btn-register:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(26, 188, 156, 0.4);
+        color: white;
+    }
+
+    .auth-footer {
+        text-align: center;
+        padding: 20px 30px 30px;
+        color: #7f8c8d;
+    }
+
+    .auth-footer a {
+        color: #1abc9c;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .auth-footer a:hover {
+        text-decoration: underline;
+    }
+
+    .validation-summary-errors {
+        background: #fee;
+        border-left: 4px solid #e74c3c;
+        padding: 12px 15px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        color: #c0392b;
+    }
+
+    .field-icon {
+        position: relative;
+    }
+
+    .field-icon i {
+        position: absolute;
+        left: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #1abc9c;
+    }
+
+    .field-icon .form-control {
+        padding-left: 42px;
+    }
+</style>
+
+<div class="auth-page">
+    <div class="auth-card">
+        <div class="auth-header">
+            <h2><i class="bi bi-heart-pulse-fill"></i> DentalClinic</h2>
+            <p>Регистрация пациента</p>
+        </div>
+
+        <div class="auth-body">
+            <form asp-action="Register" method="post">
+                <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+
+                <div class="mb-3 field-icon">
+                    <label asp-for="FullName" class="form-label"></label>
+                    <i class="bi bi-person"></i>
+                    <input asp-for="FullName" class="form-control" placeholder="Иванов Иван Иванович" />
+                    <span asp-validation-for="FullName" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3 field-icon">
+                    <label asp-for="Email" class="form-label"></label>
+                    <i class="bi bi-envelope"></i>
+                    <input asp-for="Email" class="form-control" placeholder="example@mail.ru" />
+                    <span asp-validation-for="Email" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3 field-icon">
+                    <label asp-for="PhoneNumber" class="form-label"></label>
+                    <i class="bi bi-telephone"></i>
+                    <input asp-for="PhoneNumber" class="form-control" placeholder="+7 (999) 123-45-67" />
+                    <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3 field-icon">
+                    <label asp-for="Password" class="form-label"></label>
+                    <i class="bi bi-lock"></i>
+                    <input asp-for="Password" class="form-control" placeholder="Минимум 6 символов" />
+                    <span asp-validation-for="Password" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3 field-icon">
+                    <label asp-for="ConfirmPassword" class="form-label"></label>
+                    <i class="bi bi-lock-fill"></i>
+                    <input asp-for="ConfirmPassword" class="form-control" placeholder="Повторите пароль" />
+                    <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                </div>
+
+                <button type="submit" class="btn btn-register">
+                    <i class="bi bi-check-circle"></i> Зарегистрироваться
+                </button>
+            </form>
+        </div>
+
+        <div class="auth-footer">
+            Уже есть аккаунт? <a asp-action="Login">Войти</a>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

@@ -1,0 +1,232 @@
+﻿@model List<DentalClinic.Models.Appointment>
+
+@{
+    ViewData["Title"] = "Мои записи";
+}
+
+<style>
+    .appointments-page {
+        background: linear-gradient(135deg, #e0f7f5 0%, #b2ebf2 100%);
+        min-height: 100vh;
+        padding: 40px 20px;
+        margin-top: 60px;
+    }
+
+    .appointments-container {
+        max-width: 900px;
+        margin: 0 auto;
+    }
+
+    .appointments-header {
+        text-align: center;
+        margin-bottom: 40px;
+    }
+
+    .appointments-header h2 {
+        color: #2c3e50;
+        font-weight: 700;
+        font-size: 2.2rem;
+    }
+
+    .appointment-item {
+        background: white;
+        border-radius: 15px;
+        padding: 25px;
+        margin-bottom: 20px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        display: flex;
+        align-items: center;
+        gap: 20px;
+    }
+
+    .appointment-date-box {
+        background: linear-gradient(135deg, #1abc9c, #16a085);
+        color: white;
+        padding: 15px 20px;
+        border-radius: 12px;
+        text-align: center;
+        min-width: 100px;
+    }
+
+    .appointment-date-box .day {
+        font-size: 2rem;
+        font-weight: 700;
+        line-height: 1;
+    }
+
+    .appointment-date-box .month {
+        font-size: 0.9rem;
+        margin-top: 5px;
+    }
+
+    .appointment-details {
+        flex: 1;
+    }
+
+    .appointment-doctor {
+        font-weight: 700;
+        font-size: 1.2rem;
+        color: #2c3e50;
+        margin-bottom: 5px;
+    }
+
+    .appointment-service {
+        color: #7f8c8d;
+        margin-bottom: 5px;
+    }
+
+    .appointment-time {
+        color: #1abc9c;
+        font-weight: 600;
+    }
+
+    .status-badge {
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+
+    .status-pending {
+        background: #fff3cd;
+        color: #856404;
+    }
+
+    .status-confirmed {
+        background: #d4edda;
+        color: #155724;
+    }
+
+    .status-cancelled {
+        background: #f8d7da;
+        color: #721c24;
+    }
+
+    .status-completed {
+        background: #d1ecf1;
+        color: #0c5460;
+    }
+
+    .btn-cancel {
+        background: #e74c3c;
+        color: white;
+        border: none;
+        padding: 8px 20px;
+        border-radius: 8px;
+        font-weight: 600;
+        transition: all 0.3s;
+    }
+
+    .btn-cancel:hover {
+        background: #c0392b;
+        color: white;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: #7f8c8d;
+    }
+
+    .empty-state i {
+        font-size: 4rem;
+        color: #1abc9c;
+        margin-bottom: 20px;
+    }
+</style>
+
+<div class="appointments-page">
+    <div class="appointments-container">
+        <div class="appointments-header">
+            <h2><i class="bi bi-calendar-check"></i> Мои записи</h2>
+        </div>
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success">
+                <i class="bi bi-check-circle"></i> @TempData["SuccessMessage"]
+            </div>
+        }
+
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger">
+                <i class="bi bi-x-circle"></i> @TempData["ErrorMessage"]
+            </div>
+        }
+
+        @if (Model.Count == 0)
+        {
+            <div class="empty-state">
+                <i class="bi bi-calendar-x"></i>
+                <h3>У вас пока нет записей</h3>
+                <p>Запишитесь на приём к врачу</p>
+                <a asp-action="Create" class="btn btn-primary mt-3">
+                    <i class="bi bi-plus-circle"></i> Записаться
+                </a>
+            </div>
+        }
+        else
+        {
+            @foreach (var appointment in Model)
+            {
+                <div class="appointment-item">
+                    <div class="appointment-date-box">
+                        <div class="day">@appointment.AppointmentDate.Day</div>
+                        <div class="month">@appointment.AppointmentDate.ToString("MMM")</div>
+                    </div>
+
+                    <div class="appointment-details">
+                        <div class="appointment-doctor">
+                            <i class="bi bi-person-badge"></i> @appointment.Doctor?.FullName
+                        </div>
+                        <div class="appointment-service">
+                            <i class="bi bi-stethoscope"></i> @appointment.Service
+                        </div>
+                        <div class="appointment-time">
+                            <i class="bi bi-clock"></i> @appointment.AppointmentTime.ToString(@"hh\:mm")
+                            @if (!string.IsNullOrEmpty(appointment.Description))
+                            {
+                                <span class="text-muted ms-2">
+                                    <i class="bi bi-chat-text"></i> @appointment.Description
+                                </span>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="text-center">
+                        <span class="status-badge status-@appointment.Status.ToString().ToLower()">
+                            @GetStatusText(appointment.Status)
+                        </span>
+                    </div>
+
+                    @if (appointment.Status == AppointmentStatus.Pending || appointment.Status == AppointmentStatus.Confirmed)
+                    {
+                        <form asp-action="Cancel" method="post" class="ms-3">
+                            <input type="hidden" name="id" value="@appointment.Id" />
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-cancel" 
+                                    onclick="return confirm('Вы уверены, что хотите отменить запись?')">
+                                <i class="bi bi-x-circle"></i> Отменить
+                            </button>
+                        </form>
+                    }
+                </div>
+            }
+        }
+    </div>
+</div>
+
+@functions {
+    private string GetStatusText(AppointmentStatus status)
+    {
+        return status switch
+        {
+            AppointmentStatus.Pending => "Ожидает",
+            AppointmentStatus.Confirmed => "Подтверждена",
+            AppointmentStatus.Cancelled => "Отменена",
+            AppointmentStatus.Completed => "Завершена",
+            _ => "Неизвестно"
+        };
+    }
+}
