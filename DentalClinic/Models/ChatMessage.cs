@@ -8,6 +8,6 @@
         public string Text { get; set; } = string.Empty;
         public DateTime Timestamp { get; set; } = DateTime.UtcNow;
 
-        public ApplicationUser User { get; set; } = null!;
+        
     }
 }

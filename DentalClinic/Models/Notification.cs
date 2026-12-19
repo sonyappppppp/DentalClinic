@@ -11,6 +11,6 @@ namespace DentalClinic.Models
         public bool IsRead { get; set; }
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
-        public ApplicationUser User { get; set; } = null!;
+       
     }
 }
