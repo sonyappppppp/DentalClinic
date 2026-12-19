@@ -1,48 +1,230 @@
 ﻿@model List<DentalClinic.Models.Appointment>
 @{
-    ViewData["Title"] = "Записи на приём";
+    ViewData["Title"] = "Мои записи";
+    var names = ViewBag.PatientNames as Dictionary<string, string> ?? new();
 }
 
-<div class="container mt-4">
-    <h2><i class="bi bi-calendar-check"></i> Записи пациентов</h2>
-
-    @if (TempData["SuccessMessage"] != null)
-    {
-        <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+<style>
+    .appt-page {
+        background: linear-gradient(135deg,#e0f7f5,#b2ebf2);
+        min-height: 100vh;
+        padding: 40px 20px;
+        margin-top: 60px;
     }
 
-    @if (Model.Count == 0)
-    {
-        <div class="alert alert-info">Записей пока нет.</div>
+    .appt-container {
+        max-width: 1100px;
+        margin: 0 auto;
     }
-    else
-    {
-        <table class="table table-striped">
-            <thead>
-                <tr><th>Дата</th><th>Время</th><th>Врач</th><th>Услуга</th><th>Статус</th><th></th></tr>
-            </thead>
-            <tbody>
-                @foreach (var a in Model)
-                {
-                    <tr>
-                        <td>@a.AppointmentDate.ToString("dd.MM.yyyy")</td>
-                        <td>@a.AppointmentTime.ToString(@"hh\:mm")</td>
-                        <td>@a.Doctor?.FullName</td>
-                        <td>@a.Service</td>
-                        <td><span class="badge bg-@(a.Status == AppointmentStatus.Pending ? "warning" : a.Status == AppointmentStatus.Confirmed ? "success" : "secondary")">@a.Status</span></td>
-                        <td>
-                            @if (a.Status == AppointmentStatus.Pending)
-                            {
-                                <form asp-action="Confirm" method="post" class="d-inline">
-                                    <input type="hidden" name="id" value="@a.Id" />
-                                    @Html.AntiForgeryToken()
-                                    <button class="btn btn-sm btn-success">Подтвердить</button>
-                                </form>
-                            }
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
+
+    .appt-header {
+        background: linear-gradient(135deg,#1abc9c,#16a085);
+        color: #fff;
+        border-radius: 18px;
+        padding: 28px 32px;
+        margin-bottom: 24px;
+        box-shadow: 0 8px 25px rgba(26,188,156,.3);
     }
+
+        .appt-header h2 {
+            margin: 0;
+            font-weight: 700;
+        }
+
+        .appt-header p {
+            margin: 6px 0 0;
+            opacity: .95;
+        }
+
+    .appt-card {
+        background: #fff;
+        border-radius: 14px;
+        padding: 20px 24px;
+        margin-bottom: 14px;
+        box-shadow: 0 3px 12px rgba(0,0,0,.07);
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        transition: transform .2s;
+    }
+
+        .appt-card:hover {
+            transform: translateY(-2px);
+        }
+
+    .appt-date-box {
+        background: linear-gradient(135deg,#1abc9c,#16a085);
+        color: #fff;
+        padding: 12px 16px;
+        border-radius: 12px;
+        text-align: center;
+        min-width: 80px;
+    }
+
+        .appt-date-box .day {
+            font-size: 1.6rem;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        .appt-date-box .time {
+            font-size: .85rem;
+            margin-top: 4px;
+        }
+
+    .appt-info {
+        flex: 1;
+    }
+
+    .appt-patient {
+        font-weight: 700;
+        color: #2c3e50;
+        font-size: 1.05rem;
+    }
+
+    .appt-service {
+        color: #7f8c8d;
+        font-size: .9rem;
+    }
+
+    .appt-desc {
+        color: #95a5a6;
+        font-size: .85rem;
+        font-style: italic;
+    }
+
+    .status-badge {
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-size: .85rem;
+        font-weight: 600;
+    }
+
+    .status-pending {
+        background: #fff3cd;
+        color: #856404;
+    }
+
+    .status-confirmed {
+        background: #d4edda;
+        color: #155724;
+    }
+
+    .status-completed {
+        background: #d1ecf1;
+        color: #0c5460;
+    }
+
+    .status-cancelled {
+        background: #f8d7da;
+        color: #721c24;
+    }
+
+    .btn-confirm {
+        background: linear-gradient(135deg,#27ae60,#2ecc71);
+        color: #fff;
+        border: none;
+        padding: 8px 18px;
+        border-radius: 10px;
+        font-weight: 600;
+        transition: all .3s;
+    }
+
+        .btn-confirm:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(39,174,96,.4);
+            color: #fff;
+        }
+
+    .btn-complete {
+        background: linear-gradient(135deg,#3498db,#2980b9);
+        color: #fff;
+        border: none;
+        padding: 8px 18px;
+        border-radius: 10px;
+        font-weight: 600;
+        transition: all .3s;
+    }
+
+        .btn-complete:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(52,152,219,.4);
+            color: #fff;
+        }
+
+    .empty {
+        text-align: center;
+        padding: 60px 20px;
+        color: #7f8c8d;
+        background: #fff;
+        border-radius: 16px;
+    }
+
+        .empty i {
+            font-size: 4rem;
+            color: #1abc9c;
+            opacity: .5;
+        }
+</style>
+
+<div class="appt-page">
+    <div class="appt-container">
+        <div class="appt-header">
+            <h2><i class="bi bi-calendar-check"></i> Мои записи пациентов</h2>
+            <p>Управление записями на приём</p>
+        </div>
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success"><i class="bi bi-check-circle"></i> @TempData["SuccessMessage"]</div>
+        }
+
+        @if (Model.Count == 0)
+        {
+            <div class="empty">
+                <i class="bi bi-calendar-x"></i>
+                <h3>Записей пока нет</h3>
+                <p>Новые записи появятся здесь автоматически</p>
+            </div>
+        }
+        else
+        {
+            @foreach (var a in Model)
+            {
+                <div class="appt-card">
+                    <div class="appt-date-box">
+                        <div class="day">@a.AppointmentDate.Day</div>
+                        <div class="time">@a.AppointmentTime.ToString(@"hh\:mm")</div>
+                    </div>
+                    <div class="appt-info">
+                        <div class="appt-patient">
+                            <i class="bi bi-person"></i> @(names.TryGetValue(a.PatientId, out var n) ? n : a.PatientId)
+                        </div>
+                        <div class="appt-service"><i class="bi bi-stethoscope"></i> @a.Service</div>
+                        @if (!string.IsNullOrEmpty(a.Description))
+                        {
+                            <div class="appt-desc"><i class="bi bi-chat-text"></i> @a.Description</div>
+                        }
+                    </div>
+                    <span class="status-badge status-@a.Status.ToString().ToLower()">@a.Status</span>
+                    <div class="d-flex gap-2">
+                        @if (a.Status == AppointmentStatus.Pending)
+                        {
+                            <form asp-action="Confirm" method="post" class="d-inline">
+                                <input type="hidden" name="id" value="@a.Id" />@Html.AntiForgeryToken()
+                                <button class="btn-confirm"><i class="bi bi-check-lg"></i> Подтвердить</button>
+                            </form>
+                        }
+                        @if (a.Status == AppointmentStatus.Confirmed)
+                        {
+                            <form asp-action="Complete" method="post" class="d-inline">
+                                <input type="hidden" name="id" value="@a.Id" />@Html.AntiForgeryToken()
+                                <button class="btn-complete"><i class="bi bi-flag-checkered"></i> Завершить</button>
+                            </form>
+                        }
+                    </div>
+                </div>
+            }
+        }
+    </div>
 </div>

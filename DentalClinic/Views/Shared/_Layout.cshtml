@@ -13,8 +13,7 @@
     <nav class="navbar navbar-expand-lg navbar-custom fixed-top">
         <div class="container">
             <a class="navbar-brand navbar-brand-custom" asp-controller="Home" asp-action="Index">
-                <i class="bi bi-heart-pulse-fill"></i>
-                DentalClinic
+                <i class="bi bi-heart-pulse-fill"></i> DentalClinic
             </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
                 <span class="navbar-toggler-icon"></span>
@@ -25,82 +24,111 @@
                     <li class="nav-item"><a class="nav-link nav-link-custom" href="#services">Услуги</a></li>
                     <li class="nav-item"><a class="nav-link nav-link-custom" href="#doctors">Врачи</a></li>
                     <li class="nav-item"><a class="nav-link nav-link-custom" href="#contacts">Контакты</a></li>
-                    <li class="nav-item ms-lg-3">
-                       <li class="nav-item ms-lg-3">
-    @if (User.IsInRole("Patient"))
-    {
-        <a class="btn btn-primary-custom" asp-controller="Appointments" asp-action="Create">
-            <i class="bi bi-calendar-check"></i> Записаться
-        </a>
-    }
-    else if (User.Identity.IsAuthenticated)
-    {
-        <span class="btn btn-secondary" style="cursor: not-allowed;" title="Запись доступна только пациентам">
-            <i class="bi bi-calendar-check"></i> Записаться
-        </span>
-    }
-    else
-    {
-        <a class="btn btn-primary-custom" asp-controller="Account" asp-action="Login">
-            <i class="bi bi-calendar-check"></i> Записаться
-        </a>
-    }
-</li>
+
+
+                    <!-- ===== ЛИЧНЫЙ КАБИНЕТ ПО РОЛЯМ ===== -->
+                    @if (User.Identity.IsAuthenticated)
+                    {
+                        @if (User.IsInRole("Patient"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link nav-link-custom" asp-controller="Patient" asp-action="Index">
+                                    <i class="bi bi-person-circle"></i> Личный кабинет
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link nav-link-custom" asp-controller="Appointments" asp-action="MyAppointments">
+                                    <i class="bi bi-calendar-event"></i> Мои записи
+                                </a>
+                            </li>
+                        }
+                        else if (User.IsInRole("Dentist"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link nav-link-custom" asp-controller="Dentist" asp-action="Index">
+                                    <i class="bi bi-clipboard2-pulse"></i> Кабинет врача
+                                </a>
+                            </li>
+                        }
+                        else if (User.IsInRole("Admin"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link nav-link-custom" asp-controller="Admin" asp-action="Index">
+                                    <i class="bi bi-shield-lock"></i> Админ-панель
+                                </a>
+                            </li>
+                        }
+                    }
+
+                    <!-- ===== КНОПКА "ЗАПИСАТЬСЯ" ===== -->
+                    <li class="nav-item ms-lg-2">
+                        @if (User.IsInRole("Patient"))
+                        {
+                            <a class="btn btn-primary-custom" asp-controller="Appointments" asp-action="Create">
+                                <i class="bi bi-calendar-check"></i> Записаться
+                            </a>
+                        }
+                        else if (User.IsInRole("Dentist") || User.IsInRole("Admin"))
+                        {
+                            <span class="btn btn-secondary btn-sm" style="cursor:default; opacity:0.6;">
+                                <i class="bi bi-calendar-check"></i> Записаться
+                            </span>
+                        }
+                        else
+                        {
+                            <a class="btn btn-primary-custom" asp-controller="Account" asp-action="Login">
+                                <i class="bi bi-calendar-check"></i> Записаться
+                            </a>
+                        }
                     </li>
+
+                    <!-- ===== ИМЯ ПОЛЬЗОВАТЕЛЯ + ВЫЙТИ / ВОЙТИ ===== -->
+                    @if (User.Identity.IsAuthenticated)
+                    {
+                        <li class="nav-item d-flex align-items-center gap-2 ms-3">
+                            <span class="nav-link" style="font-weight:600; color:#2c3e50;">
+                                <i class="bi bi-person-fill"></i> @User.Identity.Name
+                                @if (User.IsInRole("Dentist"))
+                                {
+                                    <span class="badge bg-info ms-1">Врач</span>
+                                }
+                                else if (User.IsInRole("Admin"))
+                                {
+                                    <span class="badge bg-danger ms-1">Админ</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-success ms-1">Пациент</span>
+                                }
+                            </span>
+                            <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-outline-danger btn-sm" style="border-radius:8px; font-weight:600;">
+                                    <i class="bi bi-box-arrow-right"></i> Выйти
+                                </button>
+                            </form>
+                        </li>
+                    }
+                    else
+                    {
+                        <li class="nav-item ms-3">
+                            <a class="btn btn-primary-custom" asp-controller="Account" asp-action="Login">
+                                <i class="bi bi-box-arrow-in-right"></i> Войти
+                            </a>
+                        </li>
+                        <li class="nav-item ms-2">
+                            <a class="btn btn-outline-primary" asp-controller="Account" asp-action="Register"
+                               style="border-radius:10px; font-weight:600; border-color:#1abc9c; color:#1abc9c;">
+                                <i class="bi bi-person-plus"></i> Регистрация
+                            </a>
+                        </li>
+                    }
                 </ul>
-               <ul class="navbar-nav ms-auto">
-    @if (User.Identity.IsAuthenticated)
-    {
-        <li class="nav-item">
-            <span class="nav-link">
-                <i class="bi bi-person-circle"></i> @User.Identity.Name
-                @if (User.IsInRole("Dentist"))
-                {
-                    <span class="badge bg-info">Врач</span>
-                }
-                else if (User.IsInRole("Admin"))
-                {
-                    <span class="badge bg-danger">Админ</span>
-                }
-                else
-                {
-                    <span class="badge bg-success">Пациент</span>
-                }
-                @if (User.IsInRole("Patient"))
-{
-    <li class="nav-item">
-        <a class="nav-link nav-link-custom" asp-controller="Appointments" asp-action="MyAppointments">
-            <i class="bi bi-calendar-event"></i> Мои записи
-        </a>
-    </li>
-}
-            </span>
-        </li>
-        <li class="nav-item">
-            <a class="nav-link" asp-controller="Account" asp-action="Logout">
-                <i class="bi bi-box-arrow-right"></i> Выйти
-            </a>
-        </li>
-    }
-    else
-    {
-        <li class="nav-item">
-            <a class="nav-link" asp-controller="Account" asp-action="Login">
-                <i class="bi bi-box-arrow-in-right"></i> Войти
-            </a>
-        </li>
-        <li class="nav-item">
-            <a class="nav-link" asp-controller="Account" asp-action="Register">
-                <i class="bi bi-person-plus"></i> Регистрация
-            </a>
-        </li>
-    }
-</ul>
             </div>
         </div>
     </nav>
 
-    <main role="main" class="pb-3">
+    <main role="main" class="pb-3" style="margin-top:70px;">
         @RenderBody()
     </main>
 
@@ -114,9 +142,9 @@
                 </div>
                 <div class="col-md-4 mb-4">
                     <h5>Контакты</h5>
-                    <a href="tel:+78001234567"><i class="bi bi-telephone"></i> 8 (800) 123-45-67</a>
-                    <a href="mailto:info@dentalclinic.ru"><i class="bi bi-envelope"></i> info@dentalclinic.ru</a>
-                    <a href="#"><i class="bi bi-geo-alt"></i> г. Москва, ул. Здоровья, 15</a>
+                    <div><i class="bi bi-telephone"></i> 8 (800) 123-45-67</div>
+                    <div><i class="bi bi-envelope"></i> info@dentalclinic.ru</div>
+                    <div><i class="bi bi-geo-alt"></i> г. Москва, ул. Здоровья, 15</div>
                 </div>
                 <div class="col-md-4 mb-4">
                     <h5>Часы работы</h5>
@@ -134,8 +162,8 @@
     </footer>
 
     <!-- CHATBOT WIDGET -->
-    <!-- В вашем _Layout.cshtml или представлении чата -->
-
+    @if (User.Identity.IsAuthenticated)
+{
     <div class="chatbot-widget">
         <div class="chatbot-window" id="chatbotWindow">
             <div class="chatbot-header">
@@ -147,7 +175,32 @@
             </div>
             <div class="chatbot-body" id="chatbotBody">
                 <div class="chat-message ai">
-                    <div class="chat-bubble">Здравствуйте!  Я виртуальный помощник DentalClinic. Чем могу помочь?</div>
+                    <div class="chat-bubble">Здравствуйте, @User.Identity.Name! Я виртуальный помощник DentalClinic. Чем могу помочь?</div>
+                </div>
+            </div>
+            <div class="chatbot-input">
+                <input type="text" id="chatInput" placeholder="Напишите сообщение..." />
+                <button onclick="sendMessage()"><i class="bi bi-send-fill"></i></button>
+            </div>
+        </div>
+        <button class="chatbot-toggle" onclick="toggleChat()">
+            <span class="pulse"></span>
+            <i class="bi bi-chat-dots-fill" id="chatIcon"></i>
+        </button>
+    </div>
+}
+    <div class="chatbot-widget">
+        <div class="chatbot-window" id="chatbotWindow">
+            <div class="chatbot-header">
+                <div class="avatar"><i class="bi bi-robot"></i></div>
+                <div>
+                    <div style="font-weight: 700;">AI-ассистент</div>
+                    <div style="font-size: 0.8rem; opacity: 0.9;">Онлайн • Отвечаем мгновенно</div>
+                </div>
+            </div>
+            <div class="chatbot-body" id="chatbotBody">
+                <div class="chat-message ai">
+                    <div class="chat-bubble">Здравствуйте! Я виртуальный помощник DentalClinic. Чем могу помочь?</div>
                 </div>
             </div>
             <div class="chatbot-input">
@@ -164,71 +217,105 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     <script>
-            // Navbar scroll
-            window.addEventListener('scroll', function() {
-                const nav = document.querySelector('.navbar-custom');
-                if (window.scrollY > 50) nav.classList.add('scrolled');
-                else nav.classList.remove('scrolled');
-            });
+        // ===== Navbar scroll =====
+        window.addEventListener('scroll', function() {
+            const nav = document.querySelector('.navbar-custom');
+            if (window.scrollY > 50) nav.classList.add('scrolled');
+            else nav.classList.remove('scrolled');
+        });
 
-            // Chatbot toggle
-            function toggleChat() {
-                const w = document.getElementById('chatbotWindow');
-                const icon = document.getElementById('chatIcon');
-                w.classList.toggle('active');
-                icon.className = w.classList.contains('active') ? 'bi bi-x-lg' : 'bi bi-chat-dots-fill';
+        // ===== Chatbot toggle =====
+        function toggleChat() {
+            const w = document.getElementById('chatbotWindow');
+            const icon = document.getElementById('chatIcon');
+            w.classList.toggle('active');
+            icon.className = w.classList.contains('active') ? 'bi bi-x-lg' : 'bi bi-chat-dots-fill';
+        }
+async function sendMessage() {
+    const input = document.getElementById('chatInput');
+    const body = document.getElementById('chatbotBody');
+    const text = input.value.trim();
+    if (!text) return;
+
+    // Сообщение пользователя
+    body.innerHTML += `<div class="chat-message user"><div class="chat-bubble">${escapeHtml(text)}</div></div>`;
+    input.value = '';
+    body.scrollTop = body.scrollHeight;
+
+    // Индикатор "печатает..."
+    const typing = document.createElement('div');
+    typing.className = 'chat-message ai';
+    typing.id = 'typingIndicator';
+    typing.innerHTML = '<div class="chat-bubble">Печатает...</div>';
+    body.appendChild(typing);
+    body.scrollTop = body.scrollHeight;
+
+    try {
+        const response = await fetch('/api/chat/message', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message: text })
+        });
+
+        typing.remove();
+
+        if (!response.ok) {
+            if (response.status === 401) {
+                body.innerHTML += `<div class="chat-message ai"><div class="chat-bubble" style="color:#e74c3c;">⚠️ Пожалуйста, войдите в систему, чтобы использовать чат.</div></div>`;
+                return;
             }
+            throw new Error(`HTTP ${response.status}`);
+        }
 
-            // Отправка сообщения через API
-            async function sendMessage() {
-                const input = document.getElementById('chatInput');
-                const body = document.getElementById('chatbotBody');
-                const text = input.value.trim();
-                if (!text) return;
+        const data = await response.json();
+        let botText = data.aiMessage?.text || 'Извините, произошла ошибка';
 
-                // Сообщение пользователя
-                body.innerHTML += `<div class="chat-message user"><div class="chat-bubble">${escapeHtml(text)}</div></div>`;
-                input.value = '';
-                body.scrollTop = body.scrollHeight;
+        // 🔍 Ищем маркер [BOOK:ДАТА|ВРЕМЯ|УСЛУГА]
+        const bookMatch = botText.match(/\[BOOK:([^\]]+)\]/);
+        if (bookMatch) {
+            botText = botText.replace(bookMatch[0], '').trim();
 
-                // Индикатор "печатает..."
-                const typing = document.createElement('div');
-                typing.className = 'chat-message ai';
-                typing.id = 'typingIndicator';
-                typing.innerHTML = '<div class="chat-bubble">Печатает...</div>';
-                body.appendChild(typing);
-                body.scrollTop = body.scrollHeight;
+            const parts = bookMatch[1].split('|');
+            const [date, time, service] = parts;
 
-                try {
-                    const response = await fetch('/api/chat/message', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ message: text })
-                    });
+            console.log('=== BOOK marker found:', { date, time, service });
 
-                    typing.remove();
+            try {
+                const bookResp = await fetch('/api/chat/book', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ date, time, service })
+                });
+                const bookData = await bookResp.json();
 
-                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-
-                    const data = await response.json();
-                    body.innerHTML += `<div class="chat-message ai"><div class="chat-bubble">${escapeHtml(data.aiMessage.text)}</div></div>`;
-                    body.scrollTop = body.scrollHeight;
-                } catch (error) {
-                    typing.remove();
-                    console.error('Ошибка:', error);
-                    body.innerHTML += `<div class="chat-message ai"><div class="chat-bubble" style="color:#e74c3c;">⚠️ Ошибка. Попробуйте позже.</div></div>`;
+                if (bookData.success) {
+                    botText += '\n\n✅ ' + bookData.message;
+                } else {
+                    botText += '\n\n⚠️ Не удалось создать запись: ' + (bookData.error || 'ошибка');
                 }
+            } catch (e) {
+                botText += '\n\n⚠️ Ошибка при создании записи: ' + e.message;
             }
+        }
 
-            function escapeHtml(text) {
-                const div = document.createElement('div');
-                div.textContent = text;
-                return div.innerHTML;
-            }
+        body.innerHTML += `<div class="chat-message ai"><div class="chat-bubble">${escapeHtml(botText)}</div></div>`;
+        body.scrollTop = body.scrollHeight;
+    } catch (error) {
+        typing.remove();
+        console.error('Ошибка:', error);
+        body.innerHTML += `<div class="chat-message ai"><div class="chat-bubble" style="color:#e74c3c;">⚠️ Ошибка. Попробуйте позже.</div></div>`;
+    }
+}
 
-            document.getElementById('chatInput').addEventListener('keypress', function(e) {
-                if (e.key === 'Enter') sendMessage();
-            });
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        document.getElementById('chatInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') sendMessage();
+        });
     </script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>

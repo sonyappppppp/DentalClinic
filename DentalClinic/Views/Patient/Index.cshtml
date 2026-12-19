@@ -1,0 +1,278 @@
+﻿@model DentalClinic.Controllers.PatientProfileViewModel
+@{
+    ViewData["Title"] = "Личный кабинет";
+}
+
+<style>
+    .patient-page {
+        background: linear-gradient(135deg, #e0f7f5 0%, #b2ebf2 100%);
+        min-height: 100vh;
+        padding: 40px 20px;
+        margin-top: 60px;
+    }
+
+    .patient-container {
+        max-width: 900px;
+        margin: 0 auto;
+    }
+
+    .welcome-banner {
+        background: linear-gradient(135deg, #1abc9c, #16a085);
+        color: white;
+        border-radius: 20px;
+        padding: 32px 36px;
+        margin-bottom: 28px;
+        box-shadow: 0 10px 30px rgba(26, 188, 156, 0.3);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .welcome-banner h1 {
+        margin: 0 0 8px;
+        font-weight: 700;
+        font-size: 1.9rem;
+    }
+
+    .welcome-banner p { margin: 0; opacity: 0.95; }
+
+    .welcome-icon {
+        font-size: 4.5rem;
+        opacity: 0.3;
+    }
+
+    .profile-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+    }
+
+  
+
+    .profile-card {
+        background: white;
+        border-radius: 18px;
+        padding: 28px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+    }
+
+    .profile-card h3 {
+        margin: 0 0 20px;
+        color: #2c3e50;
+        font-weight: 700;
+        padding-bottom: 12px;
+        border-bottom: 2px solid #1abc9c;
+    }
+
+    .profile-card h3 i {
+        color: #1abc9c;
+        margin-right: 8px;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 6px;
+        font-size: 0.95rem;
+    }
+
+    .form-control {
+        border: 2px solid #e0e0e0;
+        border-radius: 10px;
+        padding: 11px 14px;
+        transition: all 0.3s;
+        font-size: 0.95rem;
+    }
+
+    .form-control:focus {
+        border-color: #1abc9c;
+        box-shadow: 0 0 0 3px rgba(26, 188, 156, 0.15);
+    }
+
+    .form-control[readonly] {
+        background: #f8f9fa;
+        color: #7f8c8d;
+    }
+
+    .btn-save {
+        background: linear-gradient(135deg, #1abc9c, #16a085);
+        color: white;
+        border: none;
+        padding: 12px 28px;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 1rem;
+        transition: all 0.3s;
+        width: 100%;
+        margin-top: 8px;
+    }
+
+    .btn-save:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(26, 188, 156, 0.4);
+        color: white;
+    }
+
+    .info-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 12px 0;
+        border-bottom: 1px solid #ecf0f1;
+    }
+
+    .info-row:last-child { border-bottom: none; }
+
+    .info-label {
+        color: #7f8c8d;
+        font-weight: 600;
+        font-size: 0.9rem;
+    }
+
+    .info-value {
+        color: #2c3e50;
+        font-weight: 600;
+    }
+
+    .validation-summary-errors {
+        background: #fee;
+        border-left: 4px solid #e74c3c;
+        padding: 12px 15px;
+        border-radius: 8px;
+        margin-bottom: 18px;
+        color: #c0392b;
+    }
+
+    .text-danger { font-size: 0.85rem; }
+</style>
+
+<div class="patient-page">
+  <div class="patient-container">
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success" style="border-radius:12px; margin-bottom:20px;">
+            <i class="bi bi-check-circle"></i> @TempData["SuccessMessage"]
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger" style="border-radius:12px; margin-bottom:20px;">
+            <i class="bi bi-x-circle"></i> @TempData["ErrorMessage"]
+        </div>
+    }
+
+    <!-- Приветствие -->
+    <div class="welcome-banner">
+      <div>
+        <h1><i class="bi bi-person-circle"></i> Личный кабинет</h1>
+        <p>Управление вашими данными</p>
+      </div>
+      <div class="welcome-icon"><i class="bi bi-heart-pulse-fill"></i></div>
+    </div>
+
+    <div class="profile-grid">
+
+      <!-- Редактирование данных -->
+      <div class="profile-card">
+        <h3><i class="bi bi-pencil-square"></i> Мои данные</h3>
+
+        <form asp-action="Update" method="post">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="All" class="validation-summary-errors"></div>
+
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" readonly />
+                <small class="text-muted">Email изменить нельзя</small>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="FullName" class="form-label"></label>
+                <input asp-for="FullName" class="form-control" placeholder="Иванов Иван Иванович" />
+                <span asp-validation-for="FullName" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="PhoneNumber" class="form-label"></label>
+                <input asp-for="PhoneNumber" class="form-control" placeholder="+7 (999) 123-45-67" />
+                <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="DateOfBirth" class="form-label"></label>
+                <input asp-for="DateOfBirth" type="date" class="form-control" />
+                <span asp-validation-for="DateOfBirth" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn-save">
+                <i class="bi bi-check-circle"></i> Сохранить изменения
+            </button>
+        </form>
+      </div>
+
+      <!-- Информация и смена пароля -->
+      <div>
+        <!-- Карточка информации -->
+        <div class="profile-card" style="margin-bottom:24px;">
+            <h3><i class="bi bi-info-circle"></i> Информация</h3>
+            <div class="info-row">
+                <span class="info-label">Статус</span>
+                <span class="info-value"><span class="badge bg-success">Пациент</span></span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Email</span>
+                <span class="info-value">@Model.Email</span>
+            </div>
+            @if (!string.IsNullOrEmpty(Model.PhoneNumber))
+            {
+                <div class="info-row">
+                    <span class="info-label">Телефон</span>
+                    <span class="info-value">@Model.PhoneNumber</span>
+                </div>
+            }
+            @if (!string.IsNullOrEmpty(Model.DateOfBirth))
+            {
+                <div class="info-row">
+                    <span class="info-label">Дата рождения</span>
+                    <span class="info-value">@DateTime.Parse(Model.DateOfBirth).ToString("dd.MM.yyyy")</span>
+                </div>
+            }
+        </div>
+
+        <!-- Смена пароля -->
+        <div class="profile-card">
+            <h3><i class="bi bi-shield-lock"></i> Смена пароля</h3>
+
+            <form asp-action="ChangePassword" method="post">
+                @Html.AntiForgeryToken()
+
+                <div class="mb-3">
+                    <label class="form-label">Текущий пароль</label>
+                    <input name="CurrentPassword" type="password" class="form-control" required />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Новый пароль</label>
+                    <input name="NewPassword" type="password" class="form-control" required minlength="6" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Повторите пароль</label>
+                    <input name="ConfirmPassword" type="password" class="form-control" required />
+                </div>
+
+                <button type="submit" class="btn-save">
+                    <i class="bi bi-key"></i> Сменить пароль
+                </button>
+            </form>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+}

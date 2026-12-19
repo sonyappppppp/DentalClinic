@@ -9,8 +9,7 @@ namespace DentalClinic.Models
         [Required]
         public int DoctorId { get; set; }
 
-        // ❌ УБРАТЬ [Required] — устанавливается в контроллере
-        [StringLength(100)]
+        [StringLength(450)]
         public string PatientId { get; set; } = string.Empty;
 
         [Required]
@@ -23,9 +22,9 @@ namespace DentalClinic.Models
         [StringLength(500)]
         public string Service { get; set; } = string.Empty;
 
-        // ❌ УБРАТЬ [Required] — необязательное поле
+        // ✅ string? — nullable снимает implicit required
         [StringLength(1000)]
-        public string Description { get; set; } = string.Empty;
+        public string? Description { get; set; }
 
         public AppointmentStatus Status { get; set; } = AppointmentStatus.Pending;
 
@@ -34,11 +33,5 @@ namespace DentalClinic.Models
         public Doctor? Doctor { get; set; }
     }
 
-    public enum AppointmentStatus
-    {
-        Pending,
-        Confirmed,
-        Cancelled,
-        Completed
-    }
+    public enum AppointmentStatus { Pending, Confirmed, Cancelled, Completed }
 }

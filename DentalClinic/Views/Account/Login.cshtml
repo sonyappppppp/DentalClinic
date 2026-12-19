@@ -1,53 +1,151 @@
 ﻿@model DentalClinic.Models.LoginViewModel
-
 @{
-    ViewData["Title"] = "Вход";
+    ViewData["Title"] = "Вход в систему";
 }
 
-<div class="container mt-5">
-    <div class="row justify-content-center">
-        <div class="col-md-6">
-            <div class="card shadow">
-                <div class="card-header bg-success text-white">
-                    <h3 class="mb-0"><i class="bi bi-box-arrow-in-right"></i> Вход в систему</h3>
-                </div>
-                <div class="card-body">
-                    <form asp-action="Login" method="post">
-                        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-                        
-                        <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
+<style>
+    .login-page {
+        background: linear-gradient(135deg, #e0f7f5 0%, #b2ebf2 100%);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        margin-top: 60px;
+    }
 
-                        <div class="mb-3">
-                            <label asp-for="Email" class="form-label"></label>
-                            <input asp-for="Email" class="form-control" placeholder="example@mail.ru" />
-                            <span asp-validation-for="Email" class="text-danger"></span>
-                        </div>
+    .login-container {
+        background: white;
+        border-radius: 18px;
+        padding: 32px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        max-width: 420px;
+        width: 100%;
+    }
 
-                        <div class="mb-3">
-                            <label asp-for="Password" class="form-label"></label>
-                            <input asp-for="Password" class="form-control" />
-                            <span asp-validation-for="Password" class="text-danger"></span>
-                        </div>
+    .login-header {
+        text-align: center;
+        margin-bottom: 24px;
+    }
 
-                        <div class="mb-3 form-check">
-                            <input asp-for="RememberMe" class="form-check-input" />
-                            <label asp-for="RememberMe" class="form-check-label"></label>
-                        </div>
+    .login-header h2 {
+        color: #2c3e50;
+        font-weight: 700;
+        margin: 0 0 8px;
+    }
 
-                        <button type="submit" class="btn btn-success w-100">
-                            <i class="bi bi-box-arrow-in-right"></i> Войти
-                        </button>
-                    </form>
+    .login-header h2 i {
+        color: #1abc9c;
+    }
 
-                    <div class="text-center mt-3">
-                        <p>Нет аккаунта? <a asp-action="Register">Зарегистрироваться</a></p>
-                    </div>
-                </div>
+    .form-label {
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 6px;
+    }
+
+    .form-control {
+        border: 2px solid #e0e0e0;
+        border-radius: 10px;
+        padding: 11px 14px;
+        transition: all 0.3s;
+    }
+
+    .form-control:focus {
+        border-color: #1abc9c;
+        box-shadow: 0 0 0 3px rgba(26, 188, 156, 0.15);
+    }
+
+    .btn-login {
+        background: linear-gradient(135deg, #1abc9c, #16a085);
+        color: white;
+        border: none;
+        padding: 12px;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 1rem;
+        width: 100%;
+        transition: all 0.3s;
+    }
+
+    .btn-login:hover {
+        background: linear-gradient(135deg, #16a085, #148f77);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(26, 188, 156, 0.4);
+        color: white;
+    }
+
+    .validation-summary-errors {
+        background: #fee;
+        border-left: 4px solid #e74c3c;
+        padding: 12px 15px;
+        border-radius: 8px;
+        margin-bottom: 18px;
+        color: #c0392b;
+    }
+
+    .text-danger {
+        font-size: 0.85rem;
+    }
+
+    .register-link {
+        text-align: center;
+        margin-top: 20px;
+        color: #7f8c8d;
+    }
+
+    .register-link a {
+        color: #1abc9c;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .register-link a:hover {
+        text-decoration: underline;
+    }
+</style>
+
+<div class="login-page">
+    <div class="login-container">
+        <div class="login-header">
+            <h2><i class="bi bi-box-arrow-in-right"></i> Вход в систему</h2>
+        </div>
+
+        <!-- ✅ ВАЖНО: форма с asp-action="Login" -->
+        <form asp-action="Login" method="post">
+            @Html.AntiForgeryToken()
+            
+            <div asp-validation-summary="All" class="validation-summary-errors"></div>
+
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label">Email</label>
+                <input asp-for="Email" class="form-control" placeholder="your@email.ru" required />
+                <span asp-validation-for="Email" class="text-danger"></span>
             </div>
+
+            <div class="mb-3">
+                <label asp-for="Password" class="form-label">Пароль</label>
+                <input asp-for="Password" type="password" class="form-control" placeholder="Введите пароль" required />
+                <span asp-validation-for="Password" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3 form-check">
+                <input asp-for="RememberMe" class="form-check-input" type="checkbox" />
+                <label asp-for="RememberMe" class="form-check-label">Запомнить меня</label>
+            </div>
+
+            <!-- ✅ ВАЖНО: кнопка типа submit внутри формы -->
+            <button type="submit" class="btn-login">
+                <i class="bi bi-box-arrow-in-right"></i> Войти
+            </button>
+        </form>
+
+        <div class="register-link">
+            Нет аккаунта? <a asp-action="Register">Зарегистрироваться</a>
         </div>
     </div>
 </div>
 
 @section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
 }

@@ -8,13 +8,16 @@ namespace DentalClinic.Controllers
     {
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly SignInManager<ApplicationUser> _signInManager;
+        private readonly RoleManager<IdentityRole> _roleManager;  // ← ДОБАВЛЕНО
 
         public AccountController(
             UserManager<ApplicationUser> userManager,
-            SignInManager<ApplicationUser> signInManager)
+            SignInManager<ApplicationUser> signInManager,
+            RoleManager<IdentityRole> roleManager)  // ← ДОБАВЛЕНО
         {
             _userManager = userManager;
             _signInManager = signInManager;
+            _roleManager = roleManager;  // ← ДОБАВЛЕНО
         }
 
         [HttpGet]
@@ -22,49 +25,6 @@ namespace DentalClinic.Controllers
         {
             return View();
         }
-
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Login(LoginViewModel model, string returnUrl = null)
-        {
-            ViewData["ReturnUrl"] = returnUrl;
-
-            if (ModelState.IsValid)
-            {
-                var result = await _signInManager.PasswordSignInAsync(
-                    model.Email,
-                    model.Password,
-                    model.RememberMe,
-                    lockoutOnFailure: false);
-
-                if (result.Succeeded)
-                {
-                    if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
-                        return Redirect(returnUrl);
-
-                    var user = await _userManager.FindByEmailAsync(model.Email);
-                    var roles = await _userManager.GetRolesAsync(user);
-
-                    if (roles.Contains("Dentist"))
-                        return RedirectToAction("Index", "Dentist");
-                    else if (roles.Contains("Admin"))
-                        return RedirectToAction("Index", "Admin");
-                    else
-                        return RedirectToAction("Index", "Home");
-                }
-
-                ModelState.AddModelError(string.Empty, "Неверный email или пароль");
-            }
-
-            return View(model);
-        }
-
-        [HttpGet]
-        public IActionResult Register()
-        {
-            return View();
-        }
-
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Register(RegisterViewModel model)
@@ -84,7 +44,20 @@ namespace DentalClinic.Controllers
 
                 if (result.Succeeded)
                 {
-                    await _userManager.AddToRoleAsync(user, "Patient");
+                    // ✅ Берём роль Patient ИЗ ТАБЛИЦЫ AspNetRoles
+                    var patientRole = await _roleManager.FindByNameAsync("Patient");
+                    if (patientRole != null)
+                    {
+                        await _userManager.AddToRoleAsync(user, patientRole.Name);
+                    }
+                    else
+                    {
+                        // Если роль вдруг не создана — создаём
+                        await _roleManager.CreateAsync(new IdentityRole("Patient"));
+                        patientRole = await _roleManager.FindByNameAsync("Patient");
+                        await _userManager.AddToRoleAsync(user, patientRole!.Name);
+                    }
+
                     await _signInManager.SignInAsync(user, isPersistent: false);
                     return RedirectToAction("Index", "Home");
                 }
@@ -97,6 +70,14 @@ namespace DentalClinic.Controllers
 
             return View(model);
         }
+
+        [HttpGet]
+        public IActionResult Register()
+        {
+            return View();
+        }
+
+    
 
         [HttpPost]
         [ValidateAntiForgeryToken]

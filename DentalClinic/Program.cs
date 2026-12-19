@@ -49,14 +49,10 @@ builder.Services.AddSignalR();
 // MVC и Razor Pages
 builder.Services.AddControllersWithViews();
 builder.Services.AddRazorPages();
-
-// ============================================
-// 2. СОЗДАНИЕ ПРИЛОЖЕНИЯ
-// ============================================
 var app = builder.Build();
 
 // ============================================
-// 3. DEBUG-ВЫВОД КОНФИГА (удалить после проверки)
+// DEBUG (удалить после проверки)
 // ============================================
 Console.WriteLine("=== CONFIG CHECK ===");
 Console.WriteLine($"ApiKey: [{app.Configuration["YandexGpt:ApiKey"]}]");
@@ -65,7 +61,7 @@ Console.WriteLine($"ModelUri: [{app.Configuration["YandexGpt:ModelUri"]}]");
 Console.WriteLine("====================");
 
 // ============================================
-// 4. MIDDLEWARE (порядок важен!)
+// MIDDLEWARE
 // ============================================
 if (!app.Environment.IsDevelopment())
 {
@@ -76,32 +72,145 @@ if (!app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseStaticFiles();
 app.UseRouting();
-
-// ВАЖНО: Authentication ДО Authorization!
 app.UseAuthentication();
 app.UseAuthorization();
 
 // ============================================
-// 5. СОЗДАНИЕ РОЛЕЙ И ПОЛЬЗОВАТЕЛЕЙ
-// ============================================
+// СОЗДАНИЕ РОЛЕЙ, ПОЛЬЗОВАТЕЛЕЙ И ВРАЧЕЙ (ОДИН using!)
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
     var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
     var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
+    var context = services.GetRequiredService<ApplicationDbContext>();
 
-    var roles = new[] { "Admin", "Dentist", "Patient" };
-    foreach (var role in roles)
+    // ============================================
+    // 1. СОЗДАЁМ РОЛИ В ТАБЛИЦЕ AspNetRoles
+    // ============================================
+    var roleNames = new[] { "Admin", "Dentist", "Patient" };
+    var roles = new Dictionary<string, IdentityRole>();
+
+    foreach (var roleName in roleNames)
     {
-        if (!await roleManager.RoleExistsAsync(role))
-            await roleManager.CreateAsync(new IdentityRole(role));
+        // Проверяем, есть ли роль в таблице AspNetRoles
+        var role = await roleManager.FindByNameAsync(roleName);
+        if (role == null)
+        {
+            // Создаём роль в таблице
+            var result = await roleManager.CreateAsync(new IdentityRole(roleName));
+            if (result.Succeeded)
+            {
+                role = await roleManager.FindByNameAsync(roleName);
+                Console.WriteLine($"✅ Роль '{roleName}' создана в таблице AspNetRoles (Id={role?.Id})");
+            }
+            else
+            {
+                Console.WriteLine($"❌ Ошибка создания роли '{roleName}': {string.Join(", ", result.Errors.Select(e => e.Description))}");
+            }
+        }
+        else
+        {
+            Console.WriteLine($"ℹ️ Роль '{roleName}' уже есть в таблице (Id={role.Id})");
+        }
+        roles[roleName] = role!;
     }
 
-    // ... (код создания dentist@clinic.ru и patient@clinic.ru как у вас) ...
-}   // ← using закрывается ЗДЕСЬ, до маршрутов
+    // ============================================
+    // 2. СОЗДАЁМ ПАЦИЕНТА и назначаем роль ИЗ ТАБЛИЦЫ
+    // ============================================
+    var patientEmail = "patient@clinic.ru";
+    if (await userManager.FindByEmailAsync(patientEmail) == null)
+    {
+        var patient = new ApplicationUser
+        {
+            UserName = patientEmail,
+            Email = patientEmail,
+            EmailConfirmed = true,
+            FullName = "Петрова Мария Сергеевна"
+        };
 
+        var createResult = await userManager.CreateAsync(patient, "Patient123!");
+        if (createResult.Succeeded)
+        {
+            // ✅ Назначаем роль ИЗ ТАБЛИЦЫ AspNetRoles
+            var patientRole = roles["Patient"];
+            await userManager.AddToRoleAsync(patient, patientRole.Name);
+            Console.WriteLine($"✅ Пациент создан: {patientEmail} → роль '{patientRole.Name}' (Id={patientRole.Id})");
+        }
+    }
+
+    // ============================================
+    // 3. СОЗДАЁМ ВРАЧЕЙ и назначаем роль ИЗ ТАБЛИЦЫ
+    // ============================================
+    var dentistAccounts = new (string Email, string Name)[]
+    {
+        ("dentist@clinic.ru",  "Иванов Иван Иванович"),
+        ("ortodont@clinic.ru", "Петрова Мария Сергеевна"),
+        ("surgeon@clinic.ru",  "Сидоров Алексей Петрович"),
+        ("parodont@clinic.ru", "Козлова Елена Дмитриевна"),
+        ("ortoped@clinic.ru",  "Новиков Дмитрий Александрович"),
+        ("kids@clinic.ru",     "Смирнова Ольга Викторовна"),
+        ("implant@clinic.ru",  "Кузнецов Андрей Сергеевич"),
+    };
+
+    var dentistRole = roles["Dentist"];
+
+    foreach (var (email, name) in dentistAccounts)
+    {
+        if (await userManager.FindByEmailAsync(email) == null)
+        {
+            var d = new ApplicationUser
+            {
+                UserName = email,
+                Email = email,
+                EmailConfirmed = true,
+                FullName = name
+            };
+
+            var createResult = await userManager.CreateAsync(d, "Dentist123!");
+            if (createResult.Succeeded)
+            {
+                // ✅ Назначаем роль Dentist ИЗ ТАБЛИЦЫ AspNetRoles
+                await userManager.AddToRoleAsync(d, dentistRole.Name);
+
+                // Привязываем к карточке врача
+                var doc = context.Doctors.FirstOrDefault(x => x.FullName == name);
+                if (doc != null)
+                {
+                    doc.AspNetUserId = d.Id;
+                    await context.SaveChangesAsync();
+                }
+                Console.WriteLine($"✅ Врач: {email} → роль '{dentistRole.Name}' (Id={dentistRole.Id}) → {name}");
+            }
+        }
+    }
+
+    // ============================================
+    // 4. СОЗДАЁМ АДМИНА и назначаем роль ИЗ ТАБЛИЦЫ
+    // ============================================
+    var adminEmail = "admin@clinic.ru";
+    if (await userManager.FindByEmailAsync(adminEmail) == null)
+    {
+        var admin = new ApplicationUser
+        {
+            UserName = adminEmail,
+            Email = adminEmail,
+            EmailConfirmed = true,
+            FullName = "Администратор Системы"
+        };
+
+        var createResult = await userManager.CreateAsync(admin, "Admin123!");
+        if (createResult.Succeeded)
+        {
+            // ✅ Назначаем роль Admin ИЗ ТАБЛИЦЫ AspNetRoles
+            var adminRole = roles["Admin"];
+            await userManager.AddToRoleAsync(admin, adminRole.Name);
+            Console.WriteLine($"✅ Админ создан: {adminEmail} → роль '{adminRole.Name}' (Id={adminRole.Id})");
+        }
+    }
+}
 // ============================================
-// 6. МАРШРУТЫ (СНАРУЖИ using!)
+// МАРШРУТЫ (СНАРУЖИ using!)
 // ============================================
 app.MapControllerRoute(
     name: "default",
@@ -112,6 +221,6 @@ app.MapHub<ChatHub>("/chatHub");
 app.MapHub<NotificationHub>("/notificationHub");
 
 // ============================================
-// 7. ЗАПУСК (СНАРУЖИ using!)
+// ЗАПУСК (СНАРУЖИ using!)
 // ============================================
 app.Run();
