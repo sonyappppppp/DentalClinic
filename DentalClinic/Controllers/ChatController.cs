@@ -17,7 +17,6 @@ namespace DentalClinic.Controllers
         private readonly ApplicationDbContext _context;
         private readonly UserManager<ApplicationUser> _userManager;
 
-        // ОДИН конструктор со всеми зависимостями
         public ChatController(
             IChatBotService chatBotService,
             ApplicationDbContext context,
@@ -66,13 +65,11 @@ namespace DentalClinic.Controllers
             return Ok(new { userMessage = request.Message, aiMessage = new { text = aiText } });
         }
 
-        // POST: /api/chat/book — запись из данных профиля
+        // POST: /api/chat/book
         [Authorize]
         [HttpPost("book")]
         public async Task<IActionResult> BookAppointment([FromBody] BookRequest request)
         {
-            Console.WriteLine($"=== BOOK: Date={request.Date}, Time={request.Time}, Service={request.Service} ===");
-
             if (string.IsNullOrEmpty(request.Date) || string.IsNullOrEmpty(request.Time))
                 return BadRequest(new { error = "Не все данные заполнены" });
 
@@ -111,7 +108,6 @@ namespace DentalClinic.Controllers
 
             _context.Appointments.Add(appointment);
             await _context.SaveChangesAsync();
-            Console.WriteLine($"=== BOOK ✅ Id={appointment.Id} ===");
 
             return Ok(new
             {
@@ -122,7 +118,6 @@ namespace DentalClinic.Controllers
         }
     }
 
-    // ✅ BookRequest ВНУТРИ namespace
     public class BookRequest
     {
         public string Date { get; set; } = string.Empty;

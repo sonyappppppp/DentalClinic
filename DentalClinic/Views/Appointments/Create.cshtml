@@ -36,8 +36,7 @@
     <form asp-action="Create" method="post">
       @Html.AntiForgeryToken()
 
-      <!-- ВАЖНО: All, а не ModelOnly — иначе ошибки полей не видно -->
-      <div asp-validation-summary="All" class="validation-summary-errors"></div>
+      
 
       <h3 class="specialty-title"><i class="bi bi-person-badge"></i> Врач</h3>
       @foreach (var grp in doctorsBySpecialty)

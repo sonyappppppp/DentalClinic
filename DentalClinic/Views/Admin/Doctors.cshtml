@@ -1,0 +1,161 @@
+﻿@model List<DentalClinic.Models.Doctor>
+@{
+    ViewData["Title"] = "Врачи";
+    var apptCounts = ViewBag.ApptCounts as Dictionary<int, int> ?? new();
+    var pendingCounts = ViewBag.PendingCounts as Dictionary<int, int> ?? new();
+    var total = ViewBag.TotalDoctors as int? ?? 0;
+    var activeCount = Model.Count(d => d.IsActive);
+}
+
+<style>
+    .admin-page { background: linear-gradient(135deg,#e0f7f5,#b2ebf2); min-height:100vh; padding:40px 20px; margin-top:60px; }
+    .admin-container { max-width:1200px; margin:0 auto; }
+    .page-header { background: linear-gradient(135deg,#3498db,#2980b9); color:#fff; border-radius:20px; padding:28px 32px; margin-bottom:24px; box-shadow:0 10px 30px rgba(52,152,219,.3); display:flex; justify-content:space-between; align-items:center; }
+    .page-header h1 { margin:0; font-weight:700; font-size:1.8rem; }
+    .page-header p { margin:6px 0 0; opacity:.95; }
+    .back-btn { background:rgba(255,255,255,.2); color:#fff; border:1px solid rgba(255,255,255,.4); padding:8px 18px; border-radius:10px; text-decoration:none; font-weight:600; transition:all .3s; }
+    .back-btn:hover { background:rgba(255,255,255,.3); color:#fff; text-decoration:none; }
+    .stats-bar { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:16px; margin-bottom:24px; }
+    .stat-box { background:#fff; border-radius:14px; padding:18px; box-shadow:0 4px 15px rgba(0,0,0,.08); border-left:4px solid #3498db; }
+    .stat-box .label { color:#7f8c8d; font-size:.8rem; font-weight:600; text-transform:uppercase; }
+    .stat-box .value { color:#2c3e50; font-size:1.8rem; font-weight:700; margin-top:4px; }
+    .doctors-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(340px,1fr)); gap:18px; }
+    .doctor-card { background:#fff; border-radius:16px; padding:24px; box-shadow:0 4px 15px rgba(0,0,0,.08); transition:all .3s; border:2px solid transparent; position:relative; overflow:hidden; }
+    .doctor-card:hover { transform:translateY(-4px); box-shadow:0 8px 25px rgba(52,152,219,.2); border-color:#3498db; }
+    .doctor-card::before { content:''; position:absolute; top:0; left:0; right:0; height:4px; background:linear-gradient(90deg,#3498db,#2980b9); }
+    .doctor-card.inactive { opacity:.6; }
+    .doctor-card.inactive::before { background:linear-gradient(90deg,#95a5a6,#7f8c8d); }
+    .doctor-top { display:flex; gap:14px; align-items:center; margin-bottom:14px; }
+    .doctor-avatar { width:60px; height:60px; border-radius:50%; background:linear-gradient(135deg,#3498db,#2980b9); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:1.4rem; flex-shrink:0; }
+    .doctor-name { font-weight:700; color:#2c3e50; font-size:1.1rem; }
+    .doctor-specialty { color:#3498db; font-weight:600; font-size:.9rem; margin-top:2px; }
+    .status-badge { position:absolute; top:14px; right:14px; padding:4px 10px; border-radius:12px; font-size:.75rem; font-weight:700; }
+    .status-active { background:#d4edda; color:#155724; }
+    .status-inactive { background:#f8d7da; color:#721c24; }
+    .doctor-info { color:#7f8c8d; font-size:.88rem; margin-bottom:6px; }
+    .doctor-info i { color:#3498db; margin-right:6px; width:16px; }
+    .doctor-services { background:#f0f7ff; border-radius:10px; padding:10px 12px; margin:12px 0; font-size:.85rem; color:#2c3e50; }
+    .doctor-services strong { color:#3498db; }
+    .doctor-stats { display:flex; gap:12px; margin-top:14px; padding-top:14px; border-top:1px solid #ecf0f1; }
+    .doctor-stat { flex:1; text-align:center; }
+    .doctor-stat .num { font-size:1.3rem; font-weight:700; color:#3498db; }
+    .doctor-stat .num.pending { color:#f39c12; }
+    .doctor-stat .lbl { font-size:.75rem; color:#7f8c8d; text-transform:uppercase; }
+    .doctor-actions { display:flex; gap:8px; margin-top:14px; }
+    .btn-toggle { background:linear-gradient(135deg,#f39c12,#e67e22); color:#fff; border:none; padding:7px 12px; border-radius:8px; font-size:.85rem; font-weight:600; cursor:pointer; transition:all .3s; flex:1; }
+    .btn-toggle:hover { transform:translateY(-2px); box-shadow:0 4px 12px rgba(243,156,18,.4); color:#fff; }
+    .btn-del { background:linear-gradient(135deg,#e74c3c,#c0392b); color:#fff; border:none; padding:7px 12px; border-radius:8px; font-size:.85rem; font-weight:600; cursor:pointer; transition:all .3s; flex:1; }
+    .btn-del:hover { transform:translateY(-2px); box-shadow:0 4px 12px rgba(231,76,60,.4); color:#fff; }
+    .empty-state { text-align:center; padding:60px 20px; background:#fff; border-radius:18px; color:#7f8c8d; }
+    .empty-state i { font-size:4rem; color:#3498db; opacity:.4; margin-bottom:14px; }
+</style>
+
+<div class="admin-page">
+  <div class="admin-container">
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success" style="border-radius:12px;"><i class="bi bi-check-circle"></i> @TempData["SuccessMessage"]</div>
+    }
+
+    <div class="page-header">
+      <div>
+        <h1><i class="bi bi-person-badge-fill"></i> Врачи-специалисты</h1>
+        <p>Управление карточками врачей</p>
+      </div>
+      <a asp-action="Index" class="back-btn"><i class="bi bi-arrow-left"></i> Назад</a>
+    </div>
+
+    <div class="stats-bar">
+      <div class="stat-box">
+        <div class="label">Всего врачей</div>
+        <div class="value">@total</div>
+      </div>
+      <div class="stat-box" style="border-left-color:#27ae60;">
+        <div class="label">Активных</div>
+        <div class="value">@activeCount</div>
+      </div>
+      <div class="stat-box" style="border-left-color:#e74c3c;">
+        <div class="label">Неактивных</div>
+        <div class="value">@(total - activeCount)</div>
+      </div>
+      <div class="stat-box" style="border-left-color:#f39c12;">
+        <div class="label">Ожидают записи</div>
+        <div class="value">@pendingCounts.Values.Sum()</div>
+      </div>
+    </div>
+
+    @if (Model.Count == 0)
+    {
+      <div class="empty-state">
+        <i class="bi bi-person-badge"></i>
+        <h3>Врачей пока нет</h3>
+        <p>Добавьте врачей через SQL или сидинг</p>
+      </div>
+    }
+    else
+    {
+      <div class="doctors-grid">
+        @foreach (var d in Model)
+        {
+          var initials = string.Concat((d.FullName ?? "?").Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(w => w.FirstOrDefault()));
+          var apptCount = apptCounts.TryGetValue(d.Id, out var c) ? c : 0;
+          var pendingCount = pendingCounts.TryGetValue(d.Id, out var pc) ? pc : 0;
+          <div class="doctor-card @(d.IsActive ? "" : "inactive")">
+            <span class="status-badge @(d.IsActive ? "status-active" : "status-inactive")">
+              @(d.IsActive ? "● Активен" : "○ Неактивен")
+            </span>
+            <div class="doctor-top">
+              <div class="doctor-avatar">@initials.ToUpper()</div>
+              <div style="flex:1; min-width:0;">
+                <div class="doctor-name">@d.FullName</div>
+                <div class="doctor-specialty"><i class="bi bi-stethoscope"></i> @d.Specialty</div>
+              </div>
+            </div>
+
+            @if (!string.IsNullOrEmpty(d.Phone))
+            {
+              <div class="doctor-info"><i class="bi bi-telephone"></i> @d.Phone</div>
+            }
+            <div class="doctor-info"><i class="bi bi-clock"></i> @d.WorkSchedule</div>
+
+            @if (!string.IsNullOrEmpty(d.Services))
+            {
+              <div class="doctor-services">
+                <strong><i class="bi bi-list-check"></i> Услуги:</strong><br>
+                @d.Services
+              </div>
+            }
+
+            <div class="doctor-stats">
+              <div class="doctor-stat">
+                <div class="num">@apptCount</div>
+                <div class="lbl">Всего записей</div>
+              </div>
+              <div class="doctor-stat">
+                <div class="num pending">@pendingCount</div>
+                <div class="lbl">Ожидают</div>
+              </div>
+            </div>
+
+            <div class="doctor-actions">
+              <form asp-action="ToggleDoctor" method="post" class="d-inline" style="flex:1;">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@d.Id" />
+                <button type="submit" class="btn-toggle">
+                  <i class="bi bi-@(d.IsActive ? "pause" : "play")-circle"></i>
+                  @(d.IsActive ? "Деактивировать" : "Активировать")
+                </button>
+              </form>
+              <form asp-action="DeleteDoctor" method="post" onsubmit="return confirm('Удалить врача @d.FullName?')" style="flex:1;">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@d.Id" />
+                <button type="submit" class="btn-del"><i class="bi bi-trash"></i> Удалить</button>
+              </form>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</div>

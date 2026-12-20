@@ -1,0 +1,121 @@
+﻿@model List<DentalClinic.Models.ApplicationUser>
+@{
+    ViewData["Title"] = "Пациенты";
+    var apptCounts = ViewBag.ApptCounts as Dictionary<string, int> ?? new();
+    var total = ViewBag.TotalPatients as int? ?? 0;
+}
+
+<style>
+    .admin-page { background: linear-gradient(135deg,#e0f7f5,#b2ebf2); min-height:100vh; padding:40px 20px; margin-top:60px; }
+    .admin-container { max-width:1200px; margin:0 auto; }
+    .page-header { background: linear-gradient(135deg,#1abc9c,#16a085); color:#fff; border-radius:20px; padding:28px 32px; margin-bottom:24px; box-shadow:0 10px 30px rgba(26,188,156,.3); display:flex; justify-content:space-between; align-items:center; }
+    .page-header h1 { margin:0; font-weight:700; font-size:1.8rem; }
+    .page-header p { margin:6px 0 0; opacity:.95; }
+    .back-btn { background:rgba(255,255,255,.2); color:#fff; border:1px solid rgba(255,255,255,.4); padding:8px 18px; border-radius:10px; text-decoration:none; font-weight:600; transition:all .3s; }
+    .back-btn:hover { background:rgba(255,255,255,.3); color:#fff; text-decoration:none; }
+    .stats-bar { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:16px; margin-bottom:24px; }
+    .stat-box { background:#fff; border-radius:14px; padding:18px; box-shadow:0 4px 15px rgba(0,0,0,.08); border-left:4px solid #1abc9c; }
+    .stat-box .label { color:#7f8c8d; font-size:.8rem; font-weight:600; text-transform:uppercase; }
+    .stat-box .value { color:#2c3e50; font-size:1.8rem; font-weight:700; margin-top:4px; }
+    .patients-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:18px; }
+    .patient-card { background:#fff; border-radius:16px; padding:22px; box-shadow:0 4px 15px rgba(0,0,0,.08); transition:all .3s; border:2px solid transparent; position:relative; overflow:hidden; }
+    .patient-card:hover { transform:translateY(-4px); box-shadow:0 8px 25px rgba(26,188,156,.2); border-color:#1abc9c; }
+    .patient-card::before { content:''; position:absolute; top:0; left:0; right:0; height:4px; background:linear-gradient(90deg,#1abc9c,#16a085); }
+    .patient-avatar { width:56px; height:56px; border-radius:50%; background:linear-gradient(135deg,#1abc9c,#16a085); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:1.3rem; flex-shrink:0; }
+    .patient-header { display:flex; gap:14px; align-items:center; margin-bottom:14px; }
+    .patient-name { font-weight:700; color:#2c3e50; font-size:1.05rem; }
+    .patient-email { color:#7f8c8d; font-size:.85rem; word-break:break-all; }
+    .patient-phone { color:#2c3e50; font-size:.9rem; margin-top:4px; }
+    .patient-phone i { color:#1abc9c; margin-right:6px; }
+    .patient-stats { display:flex; gap:12px; margin-top:14px; padding-top:14px; border-top:1px solid #ecf0f1; }
+    .patient-stat { flex:1; text-align:center; }
+    .patient-stat .num { font-size:1.3rem; font-weight:700; color:#1abc9c; }
+    .patient-stat .lbl { font-size:.75rem; color:#7f8c8d; text-transform:uppercase; }
+    .patient-actions { display:flex; gap:8px; margin-top:14px; }
+    .btn-del { background:linear-gradient(135deg,#e74c3c,#c0392b); color:#fff; border:none; padding:7px 14px; border-radius:8px; font-size:.85rem; font-weight:600; cursor:pointer; transition:all .3s; flex:1; }
+    .btn-del:hover { transform:translateY(-2px); box-shadow:0 4px 12px rgba(231,76,60,.4); color:#fff; }
+    .empty-state { text-align:center; padding:60px 20px; background:#fff; border-radius:18px; color:#7f8c8d; }
+    .empty-state i { font-size:4rem; color:#1abc9c; opacity:.4; margin-bottom:14px; }
+</style>
+
+<div class="admin-page">
+  <div class="admin-container">
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success" style="border-radius:12px;"><i class="bi bi-check-circle"></i> @TempData["SuccessMessage"]</div>
+    }
+
+    <div class="page-header">
+      <div>
+        <h1><i class="bi bi-people-fill"></i> Пациенты</h1>
+        <p>Управление пациентами клиники</p>
+      </div>
+      <a asp-action="Index" class="back-btn"><i class="bi bi-arrow-left"></i> Назад</a>
+    </div>
+
+    <div class="stats-bar">
+      <div class="stat-box">
+        <div class="label">Всего пациентов</div>
+        <div class="value">@total</div>
+      </div>
+      <div class="stat-box" style="border-left-color:#3498db;">
+        <div class="label">С записями</div>
+        <div class="value">@apptCounts.Count</div>
+      </div>
+      <div class="stat-box" style="border-left-color:#f39c12;">
+        <div class="label">Без записей</div>
+        <div class="value">@(total - apptCounts.Count)</div>
+      </div>
+    </div>
+
+    @if (Model.Count == 0)
+    {
+      <div class="empty-state">
+        <i class="bi bi-people"></i>
+        <h3>Пациентов пока нет</h3>
+        <p>Зарегистрированные пациенты появятся здесь</p>
+      </div>
+    }
+    else
+    {
+      <div class="patients-grid">
+        @foreach (var p in Model)
+        {
+          var initials = string.Concat((p.FullName ?? p.Email).Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(w => w.FirstOrDefault()));
+          var apptCount = apptCounts.TryGetValue(p.Id, out var c) ? c : 0;
+          <div class="patient-card">
+            <div class="patient-header">
+              <div class="patient-avatar">@initials.ToUpper()</div>
+              <div style="flex:1; min-width:0;">
+                <div class="patient-name">@p.FullName</div>
+                <div class="patient-email"><i class="bi bi-envelope"></i> @p.Email</div>
+                @if (!string.IsNullOrEmpty(p.PhoneNumber))
+                {
+                  <div class="patient-phone"><i class="bi bi-telephone"></i> @p.PhoneNumber</div>
+                }
+              </div>
+            </div>
+            <div class="patient-stats">
+              <div class="patient-stat">
+                <div class="num">@apptCount</div>
+                <div class="lbl">Записей</div>
+              </div>
+              <div class="patient-stat">
+                <div class="num" style="color:#f39c12;">@(p.EmailConfirmed ? "✓" : "✗")</div>
+                <div class="lbl">Email</div>
+              </div>
+            </div>
+            <div class="patient-actions">
+              <form asp-action="DeletePatient" method="post" onsubmit="return confirm('Удалить пациента @p.FullName?')">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@p.Id" />
+                <button type="submit" class="btn-del"><i class="bi bi-trash"></i> Удалить</button>
+              </form>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</div>
